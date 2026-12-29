@@ -361,7 +361,7 @@
           {
             "group": "MCP",
             "pages": [
-              "mcp/index",
+              "mcp/overview",
               "mcp/chatgpt",
               "mcp/codex",
               "mcp/claude-web",

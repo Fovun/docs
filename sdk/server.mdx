@@ -1,0 +1,291 @@
+---
+title: "Server SDKs: Python, Go, Java, Swift, Rust and more"
+sidebarTitle: "Server SDKs"
+description: "Generated clients for the Fovun API in ten languages, each with one method per endpoint, named response models and the api_access_token header already wired."
+icon: "server"
+keywords: ["sdk", "server", "python", "ruby", "go", "java", "kotlin", "swift", "rust", "typescript", "client", "generated"]
+---
+
+Fovun ships generated clients for its REST API in ten languages. Each one covers
+the same 128 endpoints, exposes one method per endpoint and carries 117 named
+models, so a conversation arrives as a `Conversation` rather than an anonymous
+object. This page covers where to get them, how to authenticate, and how the
+method names map back to the endpoints in the
+[API reference](/api/conversations).
+
+These are a convenience rather than a requirement. The API is plain REST over
+HTTPS and works with any HTTP client, so nothing here is needed to call it.
+
+## What is available
+
+| Language | Package | Transport | Notes |
+| --- | --- | --- | --- |
+| Python | `fovun` | urllib3 | pydantic models |
+| Ruby | `fovun` | Faraday | |
+| Go | `fovun` | net/http | |
+| Java | `com.fovun:fovun-java` | OkHttp and Gson | works on Android |
+| Kotlin | `com.fovun:fovun-kotlin` | OkHttp 4 | works on Android |
+| Swift 6 | `Fovun` | URLSession | async/await, no dependencies |
+| Rust | `fovun` | reqwest | async |
+| TypeScript | `schema.d.ts` | none | types only, bring your own fetch |
+
+The Java and Kotlin clients use OkHttp rather than the newer `java.net.http`
+client so the same artifact runs on Android. Swift requires iOS 13 or macOS
+10.15 and up.
+
+TypeScript is types only. It gives you `paths`, `components` and `operations` to
+type your own requests, and it does not make them for you.
+
+There are also C and C++ clients, built on libcurl and on Boost.Beast. Both
+compile, and neither is covered below. See the `sdks` directory in the Fovun
+repository if you need one.
+
+## Getting the code
+
+<Note>
+  These clients are not published to PyPI, RubyGems, Maven Central, crates.io or
+  npm yet. Each one is getting its own public repository. Until then they live in
+  the `sdks` directory of the Fovun repository and you depend on them from there.
+</Note>
+
+Regenerate them at any time with `./sdks/generate.sh`, which rebuilds every
+language from the API specification. Treat the generated code as output and
+never edit it by hand, because the next run discards the change.
+
+<CodeGroup>
+
+```bash Python
+pip install ./fovun/sdks/python
+```
+
+```bash Ruby
+cd fovun/sdks/ruby && gem build fovun.gemspec && gem install ./fovun-1.0.0.gem
+```
+
+```bash Go
+# A Go module path is its download address, so this one resolves over the
+# network and needs the published repository. Until then, use a replace
+# directive against your checkout.
+go mod edit -replace github.com/twelve2five/fovun-go=../fovun/sdks/go
+```
+
+```toml Rust
+[dependencies]
+fovun = { path = "../fovun/sdks/rust" }
+```
+
+```swift Swift
+dependencies: [
+    .package(path: "../fovun/sdks/swift")
+],
+targets: [
+    .target(name: "YourApp", dependencies: ["Fovun"])
+]
+```
+
+```bash Java and Kotlin
+# Both projects configure the maven-publish plugin, so install them into your
+# local Maven repository and depend on them by their coordinates.
+cd sdks/kotlin && ./gradlew publishToMavenLocal
+cd sdks/java   && ./gradlew publishToMavenLocal
+```
+
+</CodeGroup>
+
+The two Gradle projects need `JAVA_HOME` pointing at a JDK.
+
+## Your first call
+
+Every client defaults its base path to `https://app.fovun.com`, so a hosted
+account needs only a key. Point it elsewhere for a self-hosted installation.
+
+Authenticate with a scoped key from **Settings > Developers**, or a personal
+access token from your profile. Each method documents the [scope](/scopes) it
+needs, and listing conversations needs `conversations:read`.
+
+<CodeGroup>
+
+```python Python
+import os
+import fovun
+
+configuration = fovun.Configuration()
+configuration.api_key["apiAccessToken"] = os.environ["FOVUN_API_KEY"]
+
+with fovun.ApiClient(configuration) as api_client:
+    conversations = fovun.ConversationsApi(api_client)
+    page = conversations.list_conversations("28")
+    print(page)
+```
+
+```ruby Ruby
+require "fovun"
+
+Fovun.configure do |config|
+  config.api_key["api_access_token"] = ENV.fetch("FOVUN_API_KEY")
+end
+
+page = Fovun::ConversationsApi.new.list_conversations("28")
+p page
+```
+
+```go Go
+package main
+
+import (
+    "context"
+    "fmt"
+    "os"
+
+    fovun "github.com/twelve2five/fovun-go"
+)
+
+func main() {
+    client := fovun.NewAPIClient(fovun.NewConfiguration())
+
+    auth := context.WithValue(context.Background(), fovun.ContextAPIKeys,
+        map[string]fovun.APIKey{
+            "apiAccessToken": {Key: os.Getenv("FOVUN_API_KEY")},
+        })
+
+    page, _, err := client.ConversationsAPI.ListConversations(auth, "28").Execute()
+    if err != nil {
+        panic(err)
+    }
+    fmt.Println(page)
+}
+```
+
+```java Java
+import com.fovun.client.ApiClient;
+import com.fovun.client.Configuration;
+import com.fovun.client.auth.ApiKeyAuth;
+import com.fovun.client.api.ConversationsApi;
+
+ApiClient client = Configuration.getDefaultApiClient();
+((ApiKeyAuth) client.getAuthentication("apiAccessToken"))
+    .setApiKey(System.getenv("FOVUN_API_KEY"));
+
+var page = new ConversationsApi(client).listConversations("28");
+System.out.println(page);
+```
+
+```kotlin Kotlin
+import com.fovun.client.api.ConversationsApi
+import com.fovun.client.infrastructure.ApiClient
+
+ApiClient.apiKey["api_access_token"] = System.getenv("FOVUN_API_KEY")
+
+val page = ConversationsApi().listConversations(accountId = "28")
+println(page)
+```
+
+```swift Swift
+import Fovun
+
+FovunAPIConfiguration.shared.authentication["apiAccessToken"] =
+    .token(ProcessInfo.processInfo.environment["FOVUN_API_KEY"]!)
+
+let page = try await ConversationsAPI.listConversations(accountId: "28")
+print(page)
+```
+
+```rust Rust
+use fovun::apis::{configuration::{ApiKey, Configuration}, conversations_api};
+
+let mut config = Configuration::default();
+config.api_key = Some(ApiKey {
+    prefix: None,
+    key: std::env::var("FOVUN_API_KEY").unwrap(),
+});
+
+let page = conversations_api::list_conversations(&config, "28").await?;
+println!("{:?}", page);
+```
+
+```typescript TypeScript
+import type { components, paths } from "./schema";
+
+type Conversation = components["schemas"]["Conversation"];
+type ListConversations =
+  paths["/api/v1/accounts/{account_id}/conversations"]["get"];
+
+const res = await fetch(
+  "https://app.fovun.com/api/v1/accounts/28/conversations",
+  { headers: { api_access_token: process.env.FOVUN_API_KEY! } },
+);
+```
+
+</CodeGroup>
+
+<Warning>
+  A scoped key carries the permissions of whoever issued it. Keep it on your
+  server and out of any client you ship, including mobile apps, where it can be
+  read out of the binary.
+</Warning>
+
+Note that the credential is keyed differently depending on the language. Python,
+Java, Go and Swift key it on the scheme name, `apiAccessToken`. Ruby and Kotlin
+key it on the header name, `api_access_token`.
+
+## How methods are named
+
+Methods are named for what they do rather than for the URL they call, so
+`GET /api/v1/accounts/{account_id}/conversations` is `listConversations`. The
+pattern is a verb and a resource.
+
+| Verb | Meaning | Example |
+| --- | --- | --- |
+| `list` | every record in a collection | `listConversations` |
+| `get` | one record by its identifier | `getConversation` |
+| `create` | add a record | `createMessage` |
+| `update` | change a record | `updateContact` |
+| `delete` | remove a record | `deleteWebhook` |
+
+Anything that is not plain reading or writing keeps its own verb, such as
+`toggleConversationStatus`, `cloneAutomationRule` and `searchContacts`.
+
+Each language then applies its own convention. Python and Ruby expose
+`list_conversations`, Go exposes `ListConversations`, and Java, Kotlin and Swift
+expose `listConversations`.
+
+Methods are grouped the same way the API reference is, into Campaigns, Channels,
+Conversations, Help center, Platform, Productivity, Publishing and Team. Swift
+names those `ConversationsAPI`, Go names them `ConversationsAPI` on the client,
+Python, Ruby, Java and Kotlin name them `ConversationsApi`, and Rust names them
+`conversations_api`.
+
+## Account scope
+
+Almost every method takes an account identifier as its first argument, because a
+key can reach more than one account. It is the `account_id` in the endpoint path
+and you can read it from the URL when you are signed in to Fovun.
+
+## Errors
+
+A failed call raises rather than returning an empty result, and each language
+reports it in its own way.
+
+| Language | On a rejected request |
+| --- | --- |
+| Python | raises `ApiException` from `fovun.exceptions`, carrying `status` and `body` |
+| Ruby | raises `Fovun::ApiError`, carrying `code` and `response_body` |
+| Go | returns a non-nil `error` alongside the `*http.Response` |
+| Java | throws `ApiException`, carrying `getCode` and `getResponseBody` |
+| Kotlin | throws `ClientException` on a 4xx and `ServerException` on a 5xx, both carrying `statusCode` |
+| Swift | throws `ErrorResponse` |
+| Rust | returns `Err(Error::ResponseError)`, carrying the status and the body |
+
+Go is the one to watch, because it returns an error rather than raising. Check
+it on every call, since the response value is still returned alongside it.
+
+Rust also reports a call that never reached Fovun as `Error::Reqwest`, and a
+response it could not read as `Error::Serde`.
+
+The [error reference](/errors) explains what each status means.
+
+<Note>
+  The AI endpoints are left out of these clients while that part of the API is
+  still being built. They remain in the [API reference](/api/ai) and work over
+  plain HTTP.
+</Note>

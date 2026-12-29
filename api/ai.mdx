@@ -1,0 +1,2343 @@
+---
+title: "AI"
+description: "Assistants, what they know, the tools they can call and the voice they answer in."
+---
+
+Replace `{account_id}` with your account id, and send your key in the `api_access_token` header.
+
+## Create an assistant
+
+`POST /api/v1/accounts/{account_id}/captain/assistants`
+
+Requires the `ai_agents:write` scope.
+
+```bash cURL
+curl -X POST "https://app.fovun.com/api/v1/accounts/1/captain/assistants" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "assistant": {
+    "name": "Docs assistant example",
+    "description": "Written by the docs harness",
+    "config": {
+      "product_name": "Fovun",
+      "feature_faq": true,
+      "feature_memory": false,
+      "welcome_message": "Hello, how can I help?"
+    }
+  }
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "account_id": 28,
+  "avatar_url": "",
+  "config": {
+    "product_name": "Fovun",
+    "feature_faq": true,
+    "feature_memory": false,
+    "welcome_message": "Hello, how can I help?"
+  },
+  "created_at": 1798299086,
+  "description": "Written by the docs harness",
+  "guardrails": null,
+  "id": 11,
+  "inbox_ids": [],
+  "name": "Docs assistant example",
+  "response_guidelines": null,
+  "updated_at": 1798299086
+}
+```
+
+## List assistants
+
+`GET /api/v1/accounts/{account_id}/captain/assistants`
+
+Requires the `ai_agents:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/captain/assistants" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "payload": [
+    {
+      "account_id": 28,
+      "avatar_url": "",
+      "config": {
+        "feature_faq": true,
+        "product_name": "Fovun",
+        "feature_memory": false,
+        "welcome_message": "Hello, how can I help?"
+      },
+      "created_at": 1798299086,
+      "description": "Written by the docs harness",
+      "guardrails": null,
+      "id": 11,
+      "inbox_ids": [],
+      "name": "Docs assistant example",
+      "response_guidelines": null,
+      "updated_at": 1798299086
+    },
+    {
+      "account_id": 28,
+      "avatar_url": "",
+      "config": {
+        "voice_id": "UX3Hi2ZmK7tT0c3G",
+        "feature_faq": true,
+        "instructions": "You are a sales assistant for website visitors. Reply quickly, warmly, and briefly. Ask one clear question at a time to understand what the visitor needs. Qualify leads by asking what they are looking for, their timeline, and the best contact detail if needed. If the visitor asks for something you cannot answer from available knowledge, say you will bring in a human. Do not make up prices, policies, availability, or promises. Hand off to a human for complex requests, complaints, account-specific questions, or anything requiring approval.",
+        "product_name": "web",
+        "voice_enabled": true,
+        "feature_memory": true,
+        "disabled_labels": [],
+        "handoff_message": "I’m going to bring someone f
+… truncated
+```
+
+## Show an assistant
+
+`GET /api/v1/accounts/{account_id}/captain/assistants/{assistant_id}`
+
+Requires the `ai_agents:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/captain/assistants/{assistant_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "account_id": 28,
+  "avatar_url": "",
+  "config": {
+    "feature_faq": true,
+    "product_name": "Fovun",
+    "feature_memory": false,
+    "welcome_message": "Hello, how can I help?"
+  },
+  "created_at": 1798299086,
+  "description": "Written by the docs harness",
+  "guardrails": null,
+  "id": 11,
+  "inbox_ids": [],
+  "name": "Docs assistant example",
+  "response_guidelines": null,
+  "updated_at": 1798299086
+}
+```
+
+## Update an assistant
+
+`PATCH /api/v1/accounts/{account_id}/captain/assistants/{assistant_id}`
+
+Requires the `ai_agents:write` scope.
+
+<Note>
+  `config` is merged rather than replaced, so a request may send only the keys it means to change.
+</Note>
+
+```bash cURL
+curl -X PATCH "https://app.fovun.com/api/v1/accounts/1/captain/assistants/{assistant_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "assistant": {
+    "description": "Renamed by the docs harness"
+  }
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "account_id": 28,
+  "avatar_url": "",
+  "config": {
+    "feature_faq": true,
+    "product_name": "Fovun",
+    "feature_memory": false,
+    "welcome_message": "Hello, how can I help?"
+  },
+  "created_at": 1798299086,
+  "description": "Renamed by the docs harness",
+  "guardrails": null,
+  "id": 11,
+  "inbox_ids": [],
+  "name": "Docs assistant example",
+  "response_guidelines": null,
+  "updated_at": 1798299086
+}
+```
+
+## Available tools
+
+`GET /api/v1/accounts/{account_id}/captain/assistants/tools`
+
+Requires the `ai_agents:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/captain/assistants/tools" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+[
+  {
+    "id": "add_contact_note",
+    "title": "Add Contact Note",
+    "description": "Add a note to a contact profile",
+    "icon": "note-add"
+  },
+  {
+    "id": "add_private_note",
+    "title": "Add Private Note",
+    "description": "Add a private note to a conversation (internal only)",
+    "icon": "eye-off"
+  },
+  {
+    "id": "update_priority",
+    "title": "Update Priority",
+    "description": "Update conversation priority level",
+    "icon": "exclamation-triangle"
+  },
+  {
+    "id": "add_label_to_conversation",
+    "title": "Add Label to Conversation",
+    "description": "Add a label to a conversation",
+    "icon": "tag"
+  },
+  {
+    "id": "faq_lookup",
+    "title": "FAQ Lookup",
+    "description": "Search FAQ responses using semantic similarity",
+    "icon": "search"
+  },
+  {
+    "id": "handoff",
+    "title": "Handoff to Human",
+    "description": "Hand off the conversation to a human agent",
+    "icon": "user-switch"
+  },
+  {
+    "id": "use_canned_response",
+    "title": "Use Canned Response",
+    "description": "Send a canned response message by ID",
+    "icon": "chat-bubble-left"
+  },
+  {
+    "id": "canned_response_lookup",
+    "title": "Search Canned Responses",
+    "description": "Search and list available canned responses",
+    "icon": "magnifying-glass"
+  },
+  {
+    "id": "send_whatsapp_template",
+    "title": "Send WhatsApp Template",
+    "description": "Send a
+… truncated
+```
+
+## List voices
+
+`GET /api/v1/accounts/{account_id}/gradium/voices?limit=2`
+
+Requires the `ai_agents:read` scope.
+
+<Note>
+  Filter with `language`, `locale`, `gender`, `use_case` and `channel`, and page with `limit` and `skip`.
+</Note>
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/gradium/voices?limit=2" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+[
+  {
+    "uid": "3ZFJotntJMBwFIHQ",
+    "name": "Owen",
+    "description": "Clear, crisp American voice with a polite, composed manner and a youthful edge. Suited to support lines and helpful phone agents.",
+    "gender": "Male",
+    "age": "Middle-age",
+    "language": "en",
+    "locale": "en-us",
+    "rank": 0.51,
+    "is_catalog": true,
+    "tags": [
+      {
+        "category": "age",
+        "value": "Middle-age"
+      },
+      {
+        "category": "emotion",
+        "value": "Friendly"
+      },
+      {
+        "category": "emotion",
+        "value": "Helpful"
+      },
+      {
+        "category": "emotion",
+        "value": "Calm"
+      },
+      {
+        "category": "emotion",
+        "value": "Sincere"
+      },
+      {
+        "category": "use-case",
+        "value": "Customer Service"
+      },
+      {
+        "category": "gender",
+        "value": "male"
+      },
+      {
+        "category": "region",
+        "value": "us"
+      },
+      {
+        "category": "locale",
+        "value": "en-us"
+      }
+    ],
+    "preview_samples": [
+      {
+        "id": 22129,
+        "text": "Good afternoon, you're through to the support team. Let me pull up your account and we'll get this sorted together.",
+        "is_default": true
+      },
+      {
+        "id": 22133,
+        "text": "No problem at all. I've reset your password, so you can sign in again right away. Just check your
+… truncated
+```
+
+## Voice filters
+
+`GET /api/v1/accounts/{account_id}/gradium/voices/facets`
+
+Requires the `ai_agents:read` scope.
+
+<Note>
+  Every value the filters above accept, so a picker can be built without hard coding them.
+</Note>
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/gradium/voices/facets" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "total": 1870,
+  "languages": [
+    {
+      "value": "en",
+      "count": 566,
+      "locales": [
+        {
+          "value": "en-us",
+          "count": 172,
+          "accent": null
+        },
+        {
+          "value": "en-gb",
+          "count": 81,
+          "accent": null
+        },
+        {
+          "value": "en-us-x-southern",
+          "count": 70,
+          "accent": "southern"
+        },
+        {
+          "value": "en-au",
+          "count": 56,
+          "accent": null
+        },
+        {
+          "value": "en-ie",
+          "count": 55,
+          "accent": null
+        },
+        {
+          "value": "en-in",
+          "count": 54,
+          "accent": null
+        },
+        {
+          "value": "en-gb-x-scottish",
+          "count": 44,
+          "accent": "scottish"
+        },
+        {
+          "value": "en-nz",
+          "count": 21,
+          "accent": null
+        },
+        {
+          "value": "en-ca",
+          "count": 6,
+          "accent": null
+        },
+        {
+          "value": "en-us-x-western",
+          "count": 4,
+          "accent": "western"
+        },
+        {
+          "value": "en-cz",
+          "count": 1,
+          "accent": null
+        },
+        {
+          "value": "en-fr",
+          "count": 1,
+          "accent": null
+        },
+        {
+          "value": "en-es",
+          "count": 1,
+          "accent": null
+   
+… truncated
+```
+
+## Show a voice
+
+`GET /api/v1/accounts/{account_id}/gradium/voices/{voice_uid}`
+
+Requires the `ai_agents:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/gradium/voices/{voice_uid}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "uid": "3ZFJotntJMBwFIHQ",
+  "name": "Owen",
+  "description": "Clear, crisp American voice with a polite, composed manner and a youthful edge. Suited to support lines and helpful phone agents.",
+  "gender": "Male",
+  "age": "Middle-age",
+  "language": "en",
+  "locale": "en-us",
+  "rank": 0.51,
+  "is_catalog": true,
+  "tags": [
+    {
+      "category": "age",
+      "value": "Middle-age"
+    },
+    {
+      "category": "emotion",
+      "value": "Friendly"
+    },
+    {
+      "category": "emotion",
+      "value": "Helpful"
+    },
+    {
+      "category": "emotion",
+      "value": "Calm"
+    },
+    {
+      "category": "emotion",
+      "value": "Sincere"
+    },
+    {
+      "category": "use-case",
+      "value": "Customer Service"
+    },
+    {
+      "category": "gender",
+      "value": "male"
+    },
+    {
+      "category": "region",
+      "value": "us"
+    },
+    {
+      "category": "locale",
+      "value": "en-us"
+    }
+  ],
+  "preview_samples": [
+    {
+      "id": 22129,
+      "text": "Good afternoon, you're through to the support team. Let me pull up your account and we'll get this sorted together.",
+      "is_default": true
+    },
+    {
+      "id": 22133,
+      "text": "No problem at all. I've reset your password, so you can sign in again right away. Just check your inbox for the link.",
+      "is_default": false
+    },
+    {
+      "id": 22134,
+      "text": "Your package left ou
+… truncated
+```
+
+## Hear a voice
+
+`GET /api/v1/accounts/{account_id}/gradium/voices/{voice_uid}/preview`
+
+Requires the `ai_agents:read` scope.
+
+<Note>
+  Takes an optional `sample_id` from the voice's `preview_samples`. Without one it plays the default sample.
+</Note>
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/gradium/voices/{voice_uid}/preview" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200` with the file itself, as `audio/wav`.
+
+## Give an assistant a voice
+
+`PATCH /api/v1/accounts/{account_id}/captain/assistants/{assistant_id}`
+
+Requires the `ai_agents:write` scope.
+
+<Note>
+  Both keys are needed. A `voice_id` on its own is a voice chosen and not switched on, and the assistant will not take a call until `voice_enabled` is true.
+</Note>
+
+```bash cURL
+curl -X PATCH "https://app.fovun.com/api/v1/accounts/1/captain/assistants/{assistant_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "assistant": {
+    "config": {
+      "voice_id": "3ZFJotntJMBwFIHQ",
+      "voice_enabled": true,
+      "voice_greeting": "Hello, thanks for calling."
+    }
+  }
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "account_id": 28,
+  "avatar_url": "",
+  "config": {
+    "feature_faq": true,
+    "product_name": "Fovun",
+    "feature_memory": false,
+    "welcome_message": "Hello, how can I help?",
+    "voice_id": "3ZFJotntJMBwFIHQ",
+    "voice_enabled": true,
+    "voice_greeting": "Hello, thanks for calling."
+  },
+  "created_at": 1798299086,
+  "description": "Renamed by the docs harness",
+  "guardrails": null,
+  "id": 11,
+  "inbox_ids": [],
+  "name": "Docs assistant example",
+  "response_guidelines": null,
+  "updated_at": 1798299086
+}
+```
+
+## Put an assistant on an inbox
+
+`POST /api/v1/accounts/{account_id}/captain/assistants/{assistant_id}/inboxes`
+
+Requires the `ai_agents:write` scope.
+
+<Note>
+  From here on the assistant answers that inbox. Take it off again before it reaches customers.
+</Note>
+
+```bash cURL
+curl -X POST "https://app.fovun.com/api/v1/accounts/1/captain/assistants/{assistant_id}/inboxes" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "inbox": {
+    "inbox_id": "76"
+  }
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "id": 76,
+  "avatar_url": "",
+  "channel_id": 15,
+  "name": "Docs AI widget example",
+  "channel_type": "Channel::WebWidget",
+  "contact_link": null,
+  "greeting_enabled": false,
+  "greeting_message": null,
+  "working_hours_enabled": false,
+  "enable_email_collect": true,
+  "csat_survey_enabled": false,
+  "csat_config": {},
+  "enable_auto_assignment": true,
+  "auto_assignment_config": {},
+  "out_of_office_message": null,
+  "working_hours": [
+    {
+      "day_of_week": 0,
+      "closed_all_day": true,
+      "open_hour": null,
+      "open_minutes": null,
+      "close_hour": null,
+      "close_minutes": null,
+      "open_all_day": false
+    },
+    {
+      "day_of_week": 1,
+      "closed_all_day": false,
+      "open_hour": 9,
+      "open_minutes": 0,
+      "close_hour": 17,
+      "close_minutes": 0,
+      "open_all_day": false
+    },
+    {
+      "day_of_week": 2,
+      "closed_all_day": false,
+      "open_hour": 9,
+      "open_minutes": 0,
+      "close_hour": 17,
+      "close_minutes": 0,
+      "open_all_day": false
+    },
+    {
+      "day_of_week": 3,
+      "closed_all_day": false,
+      "open_hour": 9,
+      "open_minutes": 0,
+      "close_hour": 17,
+      "close_minutes": 0,
+      "open_all_day": false
+    },
+    {
+      "day_of_week": 4,
+      "closed_all_day": false,
+      "open_hour": 9,
+      "open_minutes": 0,
+      "close_hour": 17,
+      "close_minutes": 0,
+      "ope
+… truncated
+```
+
+## An assistant's inboxes
+
+`GET /api/v1/accounts/{account_id}/captain/assistants/{assistant_id}/inboxes`
+
+Requires the `ai_agents:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/captain/assistants/{assistant_id}/inboxes" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "payload": [
+    {
+      "id": 76,
+      "avatar_url": "",
+      "channel_id": 15,
+      "name": "Docs AI widget example",
+      "channel_type": "Channel::WebWidget",
+      "contact_link": null,
+      "greeting_enabled": false,
+      "greeting_message": null,
+      "working_hours_enabled": false,
+      "enable_email_collect": true,
+      "csat_survey_enabled": false,
+      "csat_config": {},
+      "enable_auto_assignment": true,
+      "auto_assignment_config": {},
+      "out_of_office_message": null,
+      "working_hours": [
+        {
+          "day_of_week": 0,
+          "closed_all_day": true,
+          "open_hour": null,
+          "open_minutes": null,
+          "close_hour": null,
+          "close_minutes": null,
+          "open_all_day": false
+        },
+        {
+          "day_of_week": 1,
+          "closed_all_day": false,
+          "open_hour": 9,
+          "open_minutes": 0,
+          "close_hour": 17,
+          "close_minutes": 0,
+          "open_all_day": false
+        },
+        {
+          "day_of_week": 2,
+          "closed_all_day": false,
+          "open_hour": 9,
+          "open_minutes": 0,
+          "close_hour": 17,
+          "close_minutes": 0,
+          "open_all_day": false
+        },
+        {
+          "day_of_week": 3,
+          "closed_all_day": false,
+          "open_hour": 9,
+          "open_minutes": 0,
+          "close_hour": 17,
+          "c
+… truncated
+```
+
+## Take an assistant off an inbox
+
+`DELETE /api/v1/accounts/{account_id}/captain/assistants/{assistant_id}/inboxes/{inbox_id}`
+
+Requires the `ai_agents:write` scope.
+
+```bash cURL
+curl -X DELETE "https://app.fovun.com/api/v1/accounts/1/captain/assistants/{assistant_id}/inboxes/{inbox_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `204` with no body.
+
+## Create a scenario
+
+`POST /api/v1/accounts/{account_id}/captain/assistants/{assistant_id}/scenarios`
+
+Requires the `ai_agents:write` scope.
+
+```bash cURL
+curl -X POST "https://app.fovun.com/api/v1/accounts/1/captain/assistants/{assistant_id}/scenarios" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "scenario": {
+    "title": "Docs refund scenario example",
+    "description": "What to do when somebody asks for a refund",
+    "instruction": "Ask for the order number, then hand the conversation to a human.",
+    "enabled": true,
+    "tools": [
+      "handoff"
+    ]
+  }
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "id": 4,
+  "title": "Docs refund scenario example",
+  "description": "What to do when somebody asks for a refund",
+  "instruction": "Ask for the order number, then hand the conversation to a human.",
+  "tools": null,
+  "enabled": true,
+  "assistant_id": 11,
+  "account_id": 28,
+  "created_at": "2026-12-26T15:31:26.732Z",
+  "updated_at": "2026-12-26T15:31:26.732Z",
+  "assistant": {
+    "id": 11,
+    "name": "Docs assistant example"
+  }
+}
+```
+
+## An assistant's scenarios
+
+`GET /api/v1/accounts/{account_id}/captain/assistants/{assistant_id}/scenarios`
+
+Requires the `ai_agents:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/captain/assistants/{assistant_id}/scenarios" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "payload": [
+    {
+      "id": 4,
+      "title": "Docs refund scenario example",
+      "description": "What to do when somebody asks for a refund",
+      "instruction": "Ask for the order number, then hand the conversation to a human.",
+      "tools": null,
+      "enabled": true,
+      "assistant_id": 11,
+      "account_id": 28,
+      "created_at": "2026-12-26T15:31:26.732Z",
+      "updated_at": "2026-12-26T15:31:26.732Z",
+      "assistant": {
+        "id": 11,
+        "name": "Docs assistant example"
+      }
+    }
+  ],
+  "meta": {
+    "total_count": 1,
+    "page": 1
+  }
+}
+```
+
+## Show a scenario
+
+`GET /api/v1/accounts/{account_id}/captain/assistants/{assistant_id}/scenarios/{scenario_id}`
+
+Requires the `ai_agents:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/captain/assistants/{assistant_id}/scenarios/{scenario_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "id": 4,
+  "title": "Docs refund scenario example",
+  "description": "What to do when somebody asks for a refund",
+  "instruction": "Ask for the order number, then hand the conversation to a human.",
+  "tools": null,
+  "enabled": true,
+  "assistant_id": 11,
+  "account_id": 28,
+  "created_at": "2026-12-26T15:31:26.732Z",
+  "updated_at": "2026-12-26T15:31:26.732Z",
+  "assistant": {
+    "id": 11,
+    "name": "Docs assistant example"
+  }
+}
+```
+
+## Update a scenario
+
+`PATCH /api/v1/accounts/{account_id}/captain/assistants/{assistant_id}/scenarios/{scenario_id}`
+
+Requires the `ai_agents:write` scope.
+
+```bash cURL
+curl -X PATCH "https://app.fovun.com/api/v1/accounts/1/captain/assistants/{assistant_id}/scenarios/{scenario_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "scenario": {
+    "enabled": false
+  }
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "id": 4,
+  "title": "Docs refund scenario example",
+  "description": "What to do when somebody asks for a refund",
+  "instruction": "Ask for the order number, then hand the conversation to a human.",
+  "tools": null,
+  "enabled": false,
+  "assistant_id": 11,
+  "account_id": 28,
+  "created_at": "2026-12-26T15:31:26.732Z",
+  "updated_at": "2026-12-26T15:31:26.762Z",
+  "assistant": {
+    "id": 11,
+    "name": "Docs assistant example"
+  }
+}
+```
+
+## Delete a scenario
+
+`DELETE /api/v1/accounts/{account_id}/captain/assistants/{assistant_id}/scenarios/{scenario_id}`
+
+Requires the `ai_agents:write` scope.
+
+```bash cURL
+curl -X DELETE "https://app.fovun.com/api/v1/accounts/1/captain/assistants/{assistant_id}/scenarios/{scenario_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `204` with no body.
+
+## Create an FAQ
+
+`POST /api/v1/accounts/{account_id}/captain/assistant_responses`
+
+Requires the `ai_agents:write` scope.
+
+```bash cURL
+curl -X POST "https://app.fovun.com/api/v1/accounts/1/captain/assistant_responses" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "assistant_response": {
+    "question": "How do I reset my password? example",
+    "answer": "Open Settings, then Profile, then Change password.",
+    "assistant_id": "11"
+  }
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "account_id": 28,
+  "answer": "Open Settings, then Profile, then Change password.",
+  "assistant": {
+    "account_id": 28,
+    "avatar_url": "",
+    "config": {
+      "voice_id": "3ZFJotntJMBwFIHQ",
+      "feature_faq": true,
+      "product_name": "Fovun",
+      "voice_enabled": true,
+      "feature_memory": false,
+      "voice_greeting": "Hello, thanks for calling.",
+      "welcome_message": "Hello, how can I help?"
+    },
+    "created_at": 1798299086,
+    "description": "Renamed by the docs harness",
+    "guardrails": null,
+    "id": 11,
+    "inbox_ids": [],
+    "name": "Docs assistant example",
+    "response_guidelines": null,
+    "updated_at": 1798299086
+  },
+  "created_at": 1798299086,
+  "id": 173,
+  "question": "How do I reset my password? example",
+  "updated_at": 1798299086,
+  "status": "approved"
+}
+```
+
+## List FAQs
+
+`GET /api/v1/accounts/{account_id}/captain/assistant_responses`
+
+Requires the `ai_agents:read` scope.
+
+<Note>
+  Narrow with `assistant_id`, `document_id` or `status`. A crawl produces FAQs as `pending`, and only `approved` ones are used when answering.
+</Note>
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/captain/assistant_responses" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "payload": [
+    {
+      "account_id": 28,
+      "answer": "Open Settings, then Profile, then Change password.",
+      "assistant": {
+        "account_id": 28,
+        "avatar_url": "",
+        "config": {
+          "voice_id": "3ZFJotntJMBwFIHQ",
+          "feature_faq": true,
+          "product_name": "Fovun",
+          "voice_enabled": true,
+          "feature_memory": false,
+          "voice_greeting": "Hello, thanks for calling.",
+          "welcome_message": "Hello, how can I help?"
+        },
+        "created_at": 1798299086,
+        "description": "Renamed by the docs harness",
+        "guardrails": null,
+        "id": 11,
+        "inbox_ids": [],
+        "name": "Docs assistant example",
+        "response_guidelines": null,
+        "updated_at": 1798299086
+      },
+      "created_at": 1798299086,
+      "id": 173,
+      "question": "How do I reset my password? example",
+      "updated_at": 1798299086,
+      "status": "approved"
+    },
+    {
+      "account_id": 28,
+      "answer": "A personal project Notion page can include sections such as project overview, goals, tasks, timeline, notes, resources, ideas, risks, and next steps.",
+      "assistant": {
+        "account_id": 28,
+        "avatar_url": "https://app.fovun.com/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkJBaHBBWUk9IiwiZXhwIjpudWxsLCJwdXIiOiJibG9iX2lkIn19--fc0984d5712014d9e639c22da01808
+… truncated
+```
+
+## Show an FAQ
+
+`GET /api/v1/accounts/{account_id}/captain/assistant_responses/{response_id}`
+
+Requires the `ai_agents:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/captain/assistant_responses/{response_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "account_id": 28,
+  "answer": "Open Settings, then Profile, then Change password.",
+  "assistant": {
+    "account_id": 28,
+    "avatar_url": "",
+    "config": {
+      "voice_id": "3ZFJotntJMBwFIHQ",
+      "feature_faq": true,
+      "product_name": "Fovun",
+      "voice_enabled": true,
+      "feature_memory": false,
+      "voice_greeting": "Hello, thanks for calling.",
+      "welcome_message": "Hello, how can I help?"
+    },
+    "created_at": 1798299086,
+    "description": "Renamed by the docs harness",
+    "guardrails": null,
+    "id": 11,
+    "inbox_ids": [],
+    "name": "Docs assistant example",
+    "response_guidelines": null,
+    "updated_at": 1798299086
+  },
+  "created_at": 1798299086,
+  "id": 173,
+  "question": "How do I reset my password? example",
+  "updated_at": 1798299086,
+  "status": "approved"
+}
+```
+
+## Update an FAQ
+
+`PATCH /api/v1/accounts/{account_id}/captain/assistant_responses/{response_id}`
+
+Requires the `ai_agents:write` scope.
+
+```bash cURL
+curl -X PATCH "https://app.fovun.com/api/v1/accounts/1/captain/assistant_responses/{response_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "assistant_response": {
+    "answer": "Open Settings, then Profile, then Change password. A reset link reaches you by email."
+  }
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "account_id": 28,
+  "answer": "Open Settings, then Profile, then Change password. A reset link reaches you by email.",
+  "assistant": {
+    "account_id": 28,
+    "avatar_url": "",
+    "config": {
+      "voice_id": "3ZFJotntJMBwFIHQ",
+      "feature_faq": true,
+      "product_name": "Fovun",
+      "voice_enabled": true,
+      "feature_memory": false,
+      "voice_greeting": "Hello, thanks for calling.",
+      "welcome_message": "Hello, how can I help?"
+    },
+    "created_at": 1798299086,
+    "description": "Renamed by the docs harness",
+    "guardrails": null,
+    "id": 11,
+    "inbox_ids": [],
+    "name": "Docs assistant example",
+    "response_guidelines": null,
+    "updated_at": 1798299086
+  },
+  "created_at": 1798299086,
+  "id": 173,
+  "question": "How do I reset my password? example",
+  "updated_at": 1798299086,
+  "status": "approved"
+}
+```
+
+## Approve FAQs in bulk
+
+`POST /api/v1/accounts/{account_id}/captain/bulk_actions`
+
+Requires the `ai_agents:write` scope.
+
+<Note>
+  The only `type` is `AssistantResponse`, and `fields.status` is either `approve` or `delete`.
+</Note>
+
+```bash cURL
+curl -X POST "https://app.fovun.com/api/v1/accounts/1/captain/bulk_actions" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "type": "AssistantResponse",
+  "ids": [
+    "173"
+  ],
+  "fields": {
+    "status": "approve"
+  }
+}'
+```
+
+Returns `200`:
+
+```json Response
+[
+  {
+    "account_id": 28,
+    "answer": "Open Settings, then Profile, then Change password. A reset link reaches you by email.",
+    "assistant": {
+      "account_id": 28,
+      "avatar_url": "",
+      "config": {
+        "voice_id": "3ZFJotntJMBwFIHQ",
+        "feature_faq": true,
+        "product_name": "Fovun",
+        "voice_enabled": true,
+        "feature_memory": false,
+        "voice_greeting": "Hello, thanks for calling.",
+        "welcome_message": "Hello, how can I help?"
+      },
+      "created_at": 1798299086,
+      "description": "Renamed by the docs harness",
+      "guardrails": null,
+      "id": 11,
+      "inbox_ids": [],
+      "name": "Docs assistant example",
+      "response_guidelines": null,
+      "updated_at": 1798299086
+    },
+    "created_at": 1798299086,
+    "id": 173,
+    "question": "How do I reset my password? example",
+    "updated_at": 1798299086,
+    "status": "approved"
+  }
+]
+```
+
+## Delete an FAQ
+
+`DELETE /api/v1/accounts/{account_id}/captain/assistant_responses/{response_id}`
+
+Requires the `ai_agents:write` scope.
+
+```bash cURL
+curl -X DELETE "https://app.fovun.com/api/v1/accounts/1/captain/assistant_responses/{response_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `204` with no body.
+
+## Add a document
+
+`POST /api/v1/accounts/{account_id}/captain/documents`
+
+Requires the `ai_agents:write` scope.
+
+<Note>
+  Saving this starts a crawl of `external_link` and the result becomes pending FAQs, so the answer below arrives before the page has been read. Send `pdf_file` or `document_file` as multipart instead to upload a file rather than crawl a URL.
+</Note>
+
+```bash cURL
+curl -X POST "https://app.fovun.com/api/v1/accounts/1/captain/documents" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "document": {
+    "name": "Docs crawl example",
+    "external_link": "https://www.fovun.com",
+    "assistant_id": "11"
+  }
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "account_id": 28,
+  "assistant": {
+    "account_id": 28,
+    "avatar_url": "",
+    "config": {
+      "voice_id": "3ZFJotntJMBwFIHQ",
+      "feature_faq": true,
+      "product_name": "Fovun",
+      "voice_enabled": true,
+      "feature_memory": false,
+      "voice_greeting": "Hello, thanks for calling.",
+      "welcome_message": "Hello, how can I help?"
+    },
+    "created_at": 1798299086,
+    "description": "Renamed by the docs harness",
+    "guardrails": null,
+    "id": 11,
+    "inbox_ids": [],
+    "name": "Docs assistant example",
+    "response_guidelines": null,
+    "updated_at": 1798299086
+  },
+  "content": null,
+  "content_type": null,
+  "created_at": 1798299086,
+  "external_link": "https://www.fovun.com",
+  "display_url": "https://www.fovun.com",
+  "file_size": null,
+  "id": 14,
+  "name": "Docs crawl example",
+  "status": "in_progress",
+  "updated_at": 1798299086
+}
+```
+
+## List documents
+
+`GET /api/v1/accounts/{account_id}/captain/documents`
+
+Requires the `ai_agents:read` scope.
+
+<Note>
+  Narrow with `assistant_id`.
+</Note>
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/captain/documents" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "payload": [
+    {
+      "account_id": 28,
+      "assistant": {
+        "account_id": 28,
+        "avatar_url": "",
+        "config": {
+          "voice_id": "3ZFJotntJMBwFIHQ",
+          "feature_faq": true,
+          "product_name": "Fovun",
+          "voice_enabled": true,
+          "feature_memory": false,
+          "voice_greeting": "Hello, thanks for calling.",
+          "welcome_message": "Hello, how can I help?"
+        },
+        "created_at": 1798299086,
+        "description": "Renamed by the docs harness",
+        "guardrails": null,
+        "id": 11,
+        "inbox_ids": [],
+        "name": "Docs assistant example",
+        "response_guidelines": null,
+        "updated_at": 1798299086
+      },
+      "content": null,
+      "content_type": null,
+      "created_at": 1798299086,
+      "external_link": "https://www.fovun.com",
+      "display_url": "https://www.fovun.com",
+      "file_size": null,
+      "id": 14,
+      "name": "Docs crawl example",
+      "status": "in_progress",
+      "updated_at": 1798299086
+    },
+    {
+      "account_id": 28,
+      "assistant": {
+        "account_id": 28,
+        "avatar_url": "https://app.fovun.com/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkJBaHBBWUk9IiwiZXhwIjpudWxsLCJwdXIiOiJibG9iX2lkIn19--fc0984d5712014d9e639c22da01808d000076afc/fovun-linkedin-logo-brand.png",
+        "config": {
+          "voice_id": "Tl
+… truncated
+```
+
+## Show a document
+
+`GET /api/v1/accounts/{account_id}/captain/documents/{document_id}`
+
+Requires the `ai_agents:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/captain/documents/{document_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "account_id": 28,
+  "assistant": {
+    "account_id": 28,
+    "avatar_url": "",
+    "config": {
+      "voice_id": "3ZFJotntJMBwFIHQ",
+      "feature_faq": true,
+      "product_name": "Fovun",
+      "voice_enabled": true,
+      "feature_memory": false,
+      "voice_greeting": "Hello, thanks for calling.",
+      "welcome_message": "Hello, how can I help?"
+    },
+    "created_at": 1798299086,
+    "description": "Renamed by the docs harness",
+    "guardrails": null,
+    "id": 11,
+    "inbox_ids": [],
+    "name": "Docs assistant example",
+    "response_guidelines": null,
+    "updated_at": 1798299086
+  },
+  "content": null,
+  "content_type": null,
+  "created_at": 1798299086,
+  "external_link": "https://www.fovun.com",
+  "display_url": "https://www.fovun.com",
+  "file_size": null,
+  "id": 14,
+  "name": "Docs crawl example",
+  "status": "in_progress",
+  "updated_at": 1798299086
+}
+```
+
+## Delete a document
+
+`DELETE /api/v1/accounts/{account_id}/captain/documents/{document_id}`
+
+Requires the `ai_agents:write` scope.
+
+<Note>
+  The FAQs the crawl produced go with it.
+</Note>
+
+```bash cURL
+curl -X DELETE "https://app.fovun.com/api/v1/accounts/1/captain/documents/{document_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `204` with no body.
+
+## Create an action tool
+
+`POST /api/v1/accounts/{account_id}/captain/api_tools`
+
+Requires the `ai_agents:write` scope.
+
+<Note>
+  `name` must be lowercase with underscores, `description` at least twenty characters, and `api_spec` carries `method`, `url` and `parameters` as a JSON Schema object. `auth.type` is one of `none`, `bearer`, `api_key` or `basic`.
+</Note>
+
+```bash cURL
+curl -X POST "https://app.fovun.com/api/v1/accounts/1/captain/api_tools" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "api_tool": {
+    "name": "docs_status_example",
+    "title": "Service status",
+    "description": "Reads whether the Fovun service is answering normally.",
+    "assistant_id": "11",
+    "enabled": true,
+    "api_spec": {
+      "method": "GET",
+      "url": "https://app.fovun.com/api/",
+      "auth": {
+        "type": "none"
+      },
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    }
+  }
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "id": 4,
+  "account_id": 28,
+  "assistant_id": 11,
+  "assistant": {
+    "account_id": 28,
+    "avatar_url": "",
+    "config": {
+      "voice_id": "3ZFJotntJMBwFIHQ",
+      "feature_faq": true,
+      "product_name": "Fovun",
+      "voice_enabled": true,
+      "feature_memory": false,
+      "voice_greeting": "Hello, thanks for calling.",
+      "welcome_message": "Hello, how can I help?"
+    },
+    "created_at": 1798299086,
+    "description": "Renamed by the docs harness",
+    "guardrails": null,
+    "id": 11,
+    "inbox_ids": [],
+    "name": "Docs assistant example",
+    "response_guidelines": null,
+    "updated_at": 1798299086
+  },
+  "name": "docs_status_example",
+  "title": "Service status",
+  "description": "Reads whether the Fovun service is answering normally.",
+  "icon": null,
+  "api_spec": {
+    "method": "GET",
+    "url": "https://app.fovun.com/api/",
+    "auth": {
+      "type": "none"
+    },
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    }
+  },
+  "enabled": true,
+  "created_at": 1798299087,
+  "updated_at": 1798299087
+}
+```
+
+## List action tools
+
+`GET /api/v1/accounts/{account_id}/captain/api_tools`
+
+Requires the `ai_agents:read` scope.
+
+<Note>
+  Narrow with `assistant_id`.
+</Note>
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/captain/api_tools" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "payload": [
+    {
+      "id": 4,
+      "account_id": 28,
+      "assistant_id": 11,
+      "assistant": {
+        "account_id": 28,
+        "avatar_url": "",
+        "config": {
+          "voice_id": "3ZFJotntJMBwFIHQ",
+          "feature_faq": true,
+          "product_name": "Fovun",
+          "voice_enabled": true,
+          "feature_memory": false,
+          "voice_greeting": "Hello, thanks for calling.",
+          "welcome_message": "Hello, how can I help?"
+        },
+        "created_at": 1798299086,
+        "description": "Renamed by the docs harness",
+        "guardrails": null,
+        "id": 11,
+        "inbox_ids": [],
+        "name": "Docs assistant example",
+        "response_guidelines": null,
+        "updated_at": 1798299086
+      },
+      "name": "docs_status_example",
+      "title": "Service status",
+      "description": "Reads whether the Fovun service is answering normally.",
+      "icon": null,
+      "api_spec": {
+        "method": "GET",
+        "url": "https://app.fovun.com/api/",
+        "auth": {
+          "type": "none"
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": []
+        }
+      },
+      "enabled": true,
+      "created_at": 1798299087,
+      "updated_at": 1798299087
+    }
+  ],
+  "meta": {
+    "total_count": 1,
+    "page": 1
+  }
+}
+```
+
+## Show an action tool
+
+`GET /api/v1/accounts/{account_id}/captain/api_tools/{api_tool_id}`
+
+Requires the `ai_agents:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/captain/api_tools/{api_tool_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "id": 4,
+  "account_id": 28,
+  "assistant_id": 11,
+  "assistant": {
+    "account_id": 28,
+    "avatar_url": "",
+    "config": {
+      "voice_id": "3ZFJotntJMBwFIHQ",
+      "feature_faq": true,
+      "product_name": "Fovun",
+      "voice_enabled": true,
+      "feature_memory": false,
+      "voice_greeting": "Hello, thanks for calling.",
+      "welcome_message": "Hello, how can I help?"
+    },
+    "created_at": 1798299086,
+    "description": "Renamed by the docs harness",
+    "guardrails": null,
+    "id": 11,
+    "inbox_ids": [],
+    "name": "Docs assistant example",
+    "response_guidelines": null,
+    "updated_at": 1798299086
+  },
+  "name": "docs_status_example",
+  "title": "Service status",
+  "description": "Reads whether the Fovun service is answering normally.",
+  "icon": null,
+  "api_spec": {
+    "method": "GET",
+    "url": "https://app.fovun.com/api/",
+    "auth": {
+      "type": "none"
+    },
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    }
+  },
+  "enabled": true,
+  "created_at": 1798299087,
+  "updated_at": 1798299087
+}
+```
+
+## Update an action tool
+
+`PATCH /api/v1/accounts/{account_id}/captain/api_tools/{api_tool_id}`
+
+Requires the `ai_agents:write` scope.
+
+```bash cURL
+curl -X PATCH "https://app.fovun.com/api/v1/accounts/1/captain/api_tools/{api_tool_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "api_tool": {
+    "description": "Reads whether the Fovun service is answering normally right now."
+  }
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "id": 4,
+  "account_id": 28,
+  "assistant_id": 11,
+  "assistant": {
+    "account_id": 28,
+    "avatar_url": "",
+    "config": {
+      "voice_id": "3ZFJotntJMBwFIHQ",
+      "feature_faq": true,
+      "product_name": "Fovun",
+      "voice_enabled": true,
+      "feature_memory": false,
+      "voice_greeting": "Hello, thanks for calling.",
+      "welcome_message": "Hello, how can I help?"
+    },
+    "created_at": 1798299086,
+    "description": "Renamed by the docs harness",
+    "guardrails": null,
+    "id": 11,
+    "inbox_ids": [],
+    "name": "Docs assistant example",
+    "response_guidelines": null,
+    "updated_at": 1798299086
+  },
+  "name": "docs_status_example",
+  "title": "Service status",
+  "description": "Reads whether the Fovun service is answering normally right now.",
+  "icon": null,
+  "api_spec": {
+    "method": "GET",
+    "url": "https://app.fovun.com/api/",
+    "auth": {
+      "type": "none"
+    },
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    }
+  },
+  "enabled": true,
+  "created_at": 1798299087,
+  "updated_at": 1798299087
+}
+```
+
+## Try an action tool
+
+`POST /api/v1/accounts/{account_id}/captain/api_tools/test`
+
+Requires the `ai_agents:write` scope.
+
+<Note>
+  Calls the endpoint the spec names and hands back what it answered, without saving anything. The whole tool is sent rather than the spec alone, because it is validated before the call is made. Anything outside `api_tool` is passed through as the call's own parameters.
+</Note>
+
+```bash cURL
+curl -X POST "https://app.fovun.com/api/v1/accounts/1/captain/api_tools/test" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "api_tool": {
+    "name": "docs_status_test_example",
+    "title": "Service status",
+    "description": "Reads whether the Fovun service is answering normally.",
+    "assistant_id": "11",
+    "api_spec": {
+      "method": "GET",
+      "url": "https://app.fovun.com/api/",
+      "auth": {
+        "type": "none"
+      },
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    }
+  }
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "success": true,
+  "result": {
+    "version": "4.5.2",
+    "timestamp": "2026-12-26 15:31:27",
+    "queue_services": "ok",
+    "data_services": "ok"
+  }
+}
+```
+
+## Delete an action tool
+
+`DELETE /api/v1/accounts/{account_id}/captain/api_tools/{api_tool_id}`
+
+Requires the `ai_agents:write` scope.
+
+```bash cURL
+curl -X DELETE "https://app.fovun.com/api/v1/accounts/1/captain/api_tools/{api_tool_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `204` with no body.
+
+## Try a connector before saving it
+
+`POST /api/v1/accounts/{account_id}/captain/mcp_servers/test_connection`
+
+Requires the `ai_agents:write` scope.
+
+<Note>
+  Nothing is saved. Useful for a server that takes a static `config.bearer_token`, since that can be checked before anything is stored. A server behind OAuth answers like the one below: there is nobody to authorize as yet, so add the connector first and send the person to its authorize URL.
+</Note>
+
+```bash cURL
+curl -X POST "https://app.fovun.com/api/v1/accounts/1/captain/mcp_servers/test_connection" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "mcp_server": {
+    "transport_type": "http",
+    "config": {
+      "url": "https://mcp.fovun.com/mcp"
+    }
+  }
+}'
+```
+
+Returns `422`:
+
+```json Response
+{
+  "success": false,
+  "error": "Connection failed"
+}
+```
+
+## Add a connector
+
+`POST /api/v1/accounts/{account_id}/captain/mcp_servers`
+
+Requires the `ai_agents:write` scope.
+
+<Note>
+  `config.url` is the only required field. The name, title and description are filled in from the server's own metadata when they are left out. `assistant_ids` is which assistants may use it, and leaving it out connects none of them. Send `config.bearer_token` for a server that takes a static token instead of OAuth.
+</Note>
+
+```bash cURL
+curl -X POST "https://app.fovun.com/api/v1/accounts/1/captain/mcp_servers" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "mcp_server": {
+    "transport_type": "http",
+    "config": {
+      "url": "https://mcp.fovun.com/mcp"
+    },
+    "assistant_ids": [
+      "11"
+    ]
+  }
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "id": 22,
+  "account_id": 28,
+  "assistants": [
+    {
+      "account_id": 28,
+      "avatar_url": "",
+      "config": {
+        "voice_id": "3ZFJotntJMBwFIHQ",
+        "feature_faq": true,
+        "product_name": "Fovun",
+        "voice_enabled": true,
+        "feature_memory": false,
+        "voice_greeting": "Hello, thanks for calling.",
+        "welcome_message": "Hello, how can I help?"
+      },
+      "created_at": 1798299086,
+      "description": "Renamed by the docs harness",
+      "guardrails": null,
+      "id": 11,
+      "inbox_ids": [],
+      "name": "Docs assistant example",
+      "response_guidelines": null,
+      "updated_at": 1798299086
+    }
+  ],
+  "assistant_id": 11,
+  "assistant": {
+    "account_id": 28,
+    "avatar_url": "",
+    "config": {
+      "voice_id": "3ZFJotntJMBwFIHQ",
+      "feature_faq": true,
+      "product_name": "Fovun",
+      "voice_enabled": true,
+      "feature_memory": false,
+      "voice_greeting": "Hello, thanks for calling.",
+      "welcome_message": "Hello, how can I help?"
+    },
+    "created_at": 1798299086,
+    "description": "Renamed by the docs harness",
+    "guardrails": null,
+    "id": 11,
+    "inbox_ids": [],
+    "name": "Docs assistant example",
+    "response_guidelines": null,
+    "updated_at": 1798299086
+  },
+  "name": "fovun_2",
+  "title": "Fovun MCP",
+  "description": "Fovun MCP connected over MCP at mcp.fovun.com.",
+  "ic
+… truncated
+```
+
+## List connectors
+
+`GET /api/v1/accounts/{account_id}/captain/mcp_servers`
+
+Requires the `ai_agents:read` scope.
+
+<Note>
+  Narrow with `assistant_id` to list only the ones that assistant may use.
+</Note>
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/captain/mcp_servers" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "payload": [
+    {
+      "id": 22,
+      "account_id": 28,
+      "assistants": [
+        {
+          "account_id": 28,
+          "avatar_url": "",
+          "config": {
+            "voice_id": "3ZFJotntJMBwFIHQ",
+            "feature_faq": true,
+            "product_name": "Fovun",
+            "voice_enabled": true,
+            "feature_memory": false,
+            "voice_greeting": "Hello, thanks for calling.",
+            "welcome_message": "Hello, how can I help?"
+          },
+          "created_at": 1798299086,
+          "description": "Renamed by the docs harness",
+          "guardrails": null,
+          "id": 11,
+          "inbox_ids": [],
+          "name": "Docs assistant example",
+          "response_guidelines": null,
+          "updated_at": 1798299086
+        }
+      ],
+      "assistant_id": 11,
+      "assistant": {
+        "account_id": 28,
+        "avatar_url": "",
+        "config": {
+          "voice_id": "3ZFJotntJMBwFIHQ",
+          "feature_faq": true,
+          "product_name": "Fovun",
+          "voice_enabled": true,
+          "feature_memory": false,
+          "voice_greeting": "Hello, thanks for calling.",
+          "welcome_message": "Hello, how can I help?"
+        },
+        "created_at": 1798299086,
+        "description": "Renamed by the docs harness",
+        "guardrails": null,
+        "id": 11,
+        "inbox_ids": [],
+        "name": "Docs assista
+… truncated
+```
+
+## Show a connector
+
+`GET /api/v1/accounts/{account_id}/captain/mcp_servers/{mcp_server_id}`
+
+Requires the `ai_agents:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/captain/mcp_servers/{mcp_server_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "id": 22,
+  "account_id": 28,
+  "assistants": [
+    {
+      "account_id": 28,
+      "avatar_url": "",
+      "config": {
+        "voice_id": "3ZFJotntJMBwFIHQ",
+        "feature_faq": true,
+        "product_name": "Fovun",
+        "voice_enabled": true,
+        "feature_memory": false,
+        "voice_greeting": "Hello, thanks for calling.",
+        "welcome_message": "Hello, how can I help?"
+      },
+      "created_at": 1798299086,
+      "description": "Renamed by the docs harness",
+      "guardrails": null,
+      "id": 11,
+      "inbox_ids": [],
+      "name": "Docs assistant example",
+      "response_guidelines": null,
+      "updated_at": 1798299086
+    }
+  ],
+  "assistant_id": 11,
+  "assistant": {
+    "account_id": 28,
+    "avatar_url": "",
+    "config": {
+      "voice_id": "3ZFJotntJMBwFIHQ",
+      "feature_faq": true,
+      "product_name": "Fovun",
+      "voice_enabled": true,
+      "feature_memory": false,
+      "voice_greeting": "Hello, thanks for calling.",
+      "welcome_message": "Hello, how can I help?"
+    },
+    "created_at": 1798299086,
+    "description": "Renamed by the docs harness",
+    "guardrails": null,
+    "id": 11,
+    "inbox_ids": [],
+    "name": "Docs assistant example",
+    "response_guidelines": null,
+    "updated_at": 1798299086
+  },
+  "name": "fovun_2",
+  "title": "Fovun MCP",
+  "description": "Fovun MCP connected over MCP at mcp.fovun.com.",
+  "ic
+… truncated
+```
+
+## Change who may use a connector
+
+`PATCH /api/v1/accounts/{account_id}/captain/mcp_servers/{mcp_server_id}`
+
+Requires the `ai_agents:write` scope.
+
+<Note>
+  Send `assistant_ids` only when changing it. Left out, every assistant already connected stays connected, so a rename does not detach them.
+</Note>
+
+```bash cURL
+curl -X PATCH "https://app.fovun.com/api/v1/accounts/1/captain/mcp_servers/{mcp_server_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "mcp_server": {
+    "title": "Fovun MCP",
+    "assistant_ids": [
+      "11"
+    ]
+  }
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "id": 22,
+  "account_id": 28,
+  "assistants": [
+    {
+      "account_id": 28,
+      "avatar_url": "",
+      "config": {
+        "voice_id": "3ZFJotntJMBwFIHQ",
+        "feature_faq": true,
+        "product_name": "Fovun",
+        "voice_enabled": true,
+        "feature_memory": false,
+        "voice_greeting": "Hello, thanks for calling.",
+        "welcome_message": "Hello, how can I help?"
+      },
+      "created_at": 1798299086,
+      "description": "Renamed by the docs harness",
+      "guardrails": null,
+      "id": 11,
+      "inbox_ids": [],
+      "name": "Docs assistant example",
+      "response_guidelines": null,
+      "updated_at": 1798299086
+    }
+  ],
+  "assistant_id": 11,
+  "assistant": {
+    "account_id": 28,
+    "avatar_url": "",
+    "config": {
+      "voice_id": "3ZFJotntJMBwFIHQ",
+      "feature_faq": true,
+      "product_name": "Fovun",
+      "voice_enabled": true,
+      "feature_memory": false,
+      "voice_greeting": "Hello, thanks for calling.",
+      "welcome_message": "Hello, how can I help?"
+    },
+    "created_at": 1798299086,
+    "description": "Renamed by the docs harness",
+    "guardrails": null,
+    "id": 11,
+    "inbox_ids": [],
+    "name": "Docs assistant example",
+    "response_guidelines": null,
+    "updated_at": 1798299086
+  },
+  "name": "fovun_2",
+  "title": "Fovun MCP",
+  "description": "Fovun MCP connected over MCP at mcp.fovun.com.",
+  "ic
+… truncated
+```
+
+## Where to authorize a connector
+
+`POST /api/v1/accounts/{account_id}/captain/mcp_servers/{mcp_server_id}/authorize_url`
+
+Requires the `ai_agents:write` scope.
+
+<Note>
+  Hands back a URL rather than redirecting to it, so the person can be sent to the consent screen themselves. They come back to the callback, and the connector is authorized from then on. The `state` and `code_challenge` are minted per call and good for that one flow, so the URL cannot be stored and reused.
+</Note>
+
+```bash cURL
+curl -X POST "https://app.fovun.com/api/v1/accounts/1/captain/mcp_servers/{mcp_server_id}/authorize_url" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "url": "https://app.fovun.com/oauth/authorize?response_type=code&client_id=example-client-id&redirect_uri=https%3A%2F%2Fapp.fovun.com%2Fcaptain%2Fmcp_servers%2F20%2Fcallback&state=example-state&code_challenge=example-challenge&code_challenge_method=S256&resource=https%3A%2F%2Fmcp.example.com&scope=conversations%3Aread+contacts%3Aread"
+}
+```
+
+## A connector's resources and prompts
+
+`GET /api/v1/accounts/{account_id}/captain/mcp_servers/{mcp_server_id}/resources`
+
+Requires the `ai_agents:read` scope.
+
+<Note>
+  Everything the server offers that is not a tool. A capability the server does not have comes back empty rather than failing the whole request, and a connector nobody has authorized yet answers with `authorized: false` and empty lists.
+</Note>
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/captain/mcp_servers/{mcp_server_id}/resources" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "authorized": false,
+  "resources": [],
+  "resource_templates": [],
+  "prompts": []
+}
+```
+
+## Forget a connector's authorization
+
+`DELETE /api/v1/accounts/{account_id}/captain/mcp_servers/{mcp_server_id}/deauthorize`
+
+Requires the `ai_agents:write` scope.
+
+<Note>
+  Drops the stored credentials and leaves the connector itself in place, so it can be authorized again as somebody else.
+</Note>
+
+```bash cURL
+curl -X DELETE "https://app.fovun.com/api/v1/accounts/1/captain/mcp_servers/{mcp_server_id}/deauthorize" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `204` with no body.
+
+## Delete a connector
+
+`DELETE /api/v1/accounts/{account_id}/captain/mcp_servers/{mcp_server_id}`
+
+Requires the `ai_agents:write` scope.
+
+```bash cURL
+curl -X DELETE "https://app.fovun.com/api/v1/accounts/1/captain/mcp_servers/{mcp_server_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `204` with no body.
+
+## Ask an assistant something
+
+`POST /api/v1/accounts/{account_id}/captain/assistants/{assistant_id}/playground`
+
+Requires the `ai_agents:write` scope.
+
+<Note>
+  Send the whole conversation each turn as `message_history`. The reply carries a `playground_session_id`, and sending it back on the next turn continues the same run. Set `voice: true` to get the answer phrased for the ear rather than the screen.
+</Note>
+
+```bash cURL
+curl -X POST "https://app.fovun.com/api/v1/accounts/1/captain/assistants/{assistant_id}/playground" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "assistant": {
+    "message_content": "What are your opening hours?",
+    "message_history": [
+      {
+        "role": "user",
+        "content": "What are your opening hours?"
+      }
+    ]
+  }
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "response": "I don’t have information about our opening hours at the moment.",
+  "reasoning": "The user asked for Fovun-related business information, so I checked the FAQ source first. No relevant information was available, and per instructions I should not hand off unless the user explicitly requests a human.",
+  "tool_call_messages": [
+    {
+      "message_type": "assistant_thinking",
+      "message": {
+        "content": "captain_tools_faq_lookup({\"query\":\"What are your opening hours?\"})"
+      },
+      "created_at": 1798299100
+    }
+  ],
+  "playground_session_id": null
+}
+```
+
+## List voice agents
+
+`GET /api/v1/accounts/{account_id}/voice_agents`
+
+<Warning>
+  Deprecated. This endpoint still answers, but the feature behind it is not live. Do not build on it.
+</Warning>
+
+Requires the `voice_agents:read` scope.
+
+<Note>
+  Behind the `ai_voice` plan feature, so an account without it is answered 402 rather than an empty list.
+</Note>
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/voice_agents" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `402`:
+
+```json Response
+{
+  "error": "This account's plan does not include ai voice"
+}
+```
+
+## List flows
+
+`GET /api/v1/accounts/{account_id}/flows`
+
+<Warning>
+  Deprecated. This endpoint still answers, but the feature behind it is not live. Do not build on it.
+</Warning>
+
+Requires the `flows:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/flows" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200` with no body.
+
+## Delete an assistant
+
+`DELETE /api/v1/accounts/{account_id}/captain/assistants/{assistant_id}`
+
+Requires the `ai_agents:write` scope.
+
+<Note>
+  Everything that hung off it goes too: its FAQs, documents, scenarios and action tools. A connector is the account's, so it stays and only this assistant's use of it ends.
+</Note>
+
+```bash cURL
+curl -X DELETE "https://app.fovun.com/api/v1/accounts/1/captain/assistants/{assistant_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `204` with no body.
+
+## Copilot
+
+The copilot is the assistant that helps an agent rather than a customer. It runs beside the inbox, sees
+the conversation the agent is looking at, and can act on it with the same permissions that agent has.
+
+<Note>
+  These are documented from the API rather than recorded against it. A copilot thread belongs to the
+  person who opened it, and a developer app key has nobody behind it, so these answer to a signed-in
+  session only. They are listed here because an integration that embeds the dashboard still needs to
+  know their shape.
+</Note>
+
+A thread is opened by asking something rather than on its own, so `POST /captain/copilot_threads`
+requires either a `message` or `attachments`, and takes the thread title from that first message.
+Sending a message answers as soon as the question is stored. The reply is written in the background and
+arrives over the websocket, or on the next read of the thread, where it appears as a message whose
+`message_type` is `assistant`. A reply still being written can be dropped with the interrupt endpoint,
+which is what the dashboard calls when the agent carries on talking.
+
+Files go up first, through `POST /captain/direct_uploads`, and the `signed_id` that comes back is what
+travels in a message's `attachments`. Audio attachments are transcribed before the model is asked
+anything, so a voice note is answered as the words it carried.
+
+## Voice
+
+An assistant speaks when it has both a voice chosen and voice switched on. The catalogue above is
+Gradium's rather than your account's, so a voice is referred to by its `uid` and stored on the
+assistant as `config.voice_id`. Nothing is copied into the account, which is why changing a voice is a
+single `PATCH` of the assistant.
+
+Calls themselves happen in the browser. The page holds the microphone and talks to the speech service
+directly with a short-lived token, so audio never passes through Fovun. That is also why there is no
+endpoint here for a call: what the API decides is which assistant answers, in which voice, on which
+inbox.
+
+## What an assistant knows
+
+Three things feed an answer, and they are separate on purpose.
+
+**FAQs** are question and answer pairs, looked up by meaning rather than by matching words. They are the
+only source an assistant quotes directly.
+
+**Documents** are pages it has read. Adding one starts a crawl, and what the crawl finds becomes FAQs
+with a `pending` status. Nothing pending is used when answering, so a crawl cannot put words in an
+assistant's mouth until somebody approves them. Approving is either a `PATCH` of each FAQ or one call to
+the bulk endpoint.
+
+**Action tools and connectors** are not knowledge at all, they are things the assistant can do. An
+action tool is one HTTP endpoint you describe to it. A connector is an MCP server, which brings its own
+list of tools and keeps that list current without you describing anything. Use an action tool for your
+own API, and a connector for a service that already speaks MCP.
+

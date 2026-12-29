@@ -1,0 +1,96 @@
+---
+title: "Scopes"
+description: "What a key is allowed to do, and what no key can reach."
+icon: "shield-check"
+---
+
+A scope reads `resource:access`, where access is `read` or `write`. `read` covers `GET`. `write` covers `POST`, `PATCH`, `PUT` and `DELETE`, so a key that can create something can also delete it.
+
+Scopes are checked on every request against the key's grant. Narrowing a key's scopes takes effect at once, with no need to mint a new one.
+
+## The full vocabulary
+
+68 scopes over 34 resources.
+
+| Resource | Scopes |
+| --- | --- |
+| accounts | `accounts:read` `accounts:write` |
+| agents | `agents:read` `agents:write` |
+| ai agents | `ai_agents:read` `ai_agents:write` |
+| assignment policies | `assignment_policies:read` `assignment_policies:write` |
+| audit logs | `audit_logs:read` `audit_logs:write` |
+| automations | `automations:read` `automations:write` |
+| campaigns | `campaigns:read` `campaigns:write` |
+| canned responses | `canned_responses:read` `canned_responses:write` |
+| channels | `channels:read` `channels:write` |
+| contacts | `contacts:read` `contacts:write` |
+| conversations | `conversations:read` `conversations:write` |
+| custom attributes | `custom_attributes:read` `custom_attributes:write` |
+| custom roles | `custom_roles:read` `custom_roles:write` |
+| dashboard apps | `dashboard_apps:read` `dashboard_apps:write` |
+| flows | `flows:read` `flows:write` |
+| inboxes | `inboxes:read` `inboxes:write` |
+| integrations | `integrations:read` `integrations:write` |
+| knowledge base | `knowledge_base:read` `knowledge_base:write` |
+| labels | `labels:read` `labels:write` |
+| macros | `macros:read` `macros:write` |
+| messages | `messages:read` `messages:write` |
+| notifications | `notifications:read` `notifications:write` |
+| reports | `reports:read` `reports:write` |
+| search | `search:read` `search:write` |
+| sla | `sla:read` `sla:write` |
+| teams | `teams:read` `teams:write` |
+| users | `users:read` `users:write` |
+| voice agents | `voice_agents:read` `voice_agents:write` |
+| webhooks | `webhooks:read` `webhooks:write` |
+| working hours | `working_hours:read` `working_hours:write` |
+| posts | `posts:read` `posts:write` |
+| social accounts | `social_accounts:read` `social_accounts:write` |
+| uploads | `uploads:read` `uploads:write` |
+| videos | `videos:read` `videos:write` |
+
+## What no scope reaches
+
+Some endpoints are deliberately outside the vocabulary, so no key can reach them whatever it was granted.
+
+<Warning>
+  Developer apps and their keys are the important case. A key that could mint keys would be able to grant itself anything, which would make every other scope decorative.
+</Warning>
+
+| Area | Why |
+| --- | --- |
+| Developer apps and keys | A key that mints keys can escalate to anything |
+| Billing, partners, reseller licences | Moves money, or acts on the platform rather than one account's data |
+| SAML settings, channel callbacks | Hold sign-in and channel credentials |
+
+These need a signed-in administrator in the dashboard.
+
+## Plans and scopes are different gates
+
+A scope says what your key was granted. A plan says what the account has. Both have to pass.
+
+If the account's plan does not include a feature, the endpoint answers `402` no matter how the key is scoped:
+
+```json
+{ "error": "This account's plan does not include custom roles" }
+```
+
+Features gated this way include custom roles, macros, automations, campaigns, SLA, audit logs, assignment policies, voice and integrations.
+
+## Choosing scopes
+
+Grant the narrowest set that works. Some patterns:
+
+| Integration | Scopes |
+| --- | --- |
+| Read conversations into a dashboard | `conversations:read` `messages:read` `contacts:read` |
+| Reply from your own tooling | `conversations:read` `messages:write` |
+| Sync contacts from a CRM | `contacts:read` `contacts:write` |
+| Publish help center articles | `knowledge_base:write` |
+| Report on volume | `reports:read` |
+
+## Publishing scopes
+
+`posts`, `social_accounts`, `uploads` and `videos` cover Fovun's publishing side: scheduling to connected social accounts and the media that goes with it. They are reached under `/posting` and documented in [Publishing](/api/publishing).
+
+Publishing runs as a separate service behind your account, so an account has to be connected to it before any of those endpoints answer.

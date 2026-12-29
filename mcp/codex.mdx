@@ -1,0 +1,33 @@
+---
+title: "Codex"
+description: "Use Fovun in Codex CLI and work your inbox from the terminal."
+---
+
+Add Fovun to Codex CLI's config.
+
+<Steps>
+  <Step title="Add the server">
+    Put this in `~/.codex/config.toml`:
+
+    ```toml
+    [mcp_servers.fovun]
+    url = "https://mcp.fovun.com/mcp"
+    ```
+
+    On older Codex builds remote servers sit behind a flag. If `url` seems
+    ignored, add `experimental_use_rmcp_client = true` at the top level or
+    update Codex.
+  </Step>
+  <Step title="Connect your Fovun account">
+    ```bash
+    codex mcp login fovun
+    ```
+
+    Approve access in the browser.
+  </Step>
+  <Step title="Ask for something">
+    ```text
+    Summarise the Fovun conversations that came in overnight.
+    ```
+  </Step>
+</Steps>

@@ -1,0 +1,114 @@
+---
+title: "Create an email inbox"
+sidebarTitle: "Email"
+description: "A mailbox, read over IMAP and sent over SMTP."
+api: "POST /api/v1/accounts/{account_id}/inboxes"
+---
+
+Reading and sending are configured separately, so an inbox can receive without being able to reply. A mailbox on Google or Microsoft is authorised through their consent screen instead of a password.
+
+Requires the `inboxes:write` scope.
+
+<ParamField path="account_id" type="integer" required>
+  The account the inbox belongs to.
+</ParamField>
+
+<ParamField body="name" type="string" required>
+  What the inbox is called in the dashboard. Any channel takes this.
+</ParamField>
+
+<ParamField body="channel.type" type="string" required>
+  Must be `email`.
+</ParamField>
+
+<ParamField body="channel.email" type="string" required>
+  The address this inbox answers on.
+</ParamField>
+
+<ParamField body="channel.imap_enabled" type="boolean" required>
+  Turns on reading.
+</ParamField>
+
+<ParamField body="channel.imap_address" type="string" required>
+  IMAP host.
+</ParamField>
+
+<ParamField body="channel.imap_port" type="integer" required>
+  Usually 993 with SSL.
+</ParamField>
+
+<ParamField body="channel.imap_login" type="string" required>
+  IMAP user.
+</ParamField>
+
+<ParamField body="channel.imap_password" type="string" required>
+  An app password where the provider offers one.
+</ParamField>
+
+<ParamField body="channel.imap_enable_ssl" type="boolean">
+  Defaults to true.
+</ParamField>
+
+<ParamField body="channel.smtp_enabled" type="boolean" required>
+  Turns on sending.
+</ParamField>
+
+<ParamField body="channel.smtp_address" type="string" required>
+  SMTP host.
+</ParamField>
+
+<ParamField body="channel.smtp_port" type="integer" required>
+  Usually 587 with STARTTLS.
+</ParamField>
+
+<ParamField body="channel.smtp_login" type="string" required>
+  SMTP user.
+</ParamField>
+
+<ParamField body="channel.smtp_password" type="string" required>
+  SMTP password.
+</ParamField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST https://app.fovun.com/api/v1/accounts/{account_id}/inboxes \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "name": "Support",
+  "channel": {
+    "type": "email",
+    "email": "support@example.com",
+    "imap_enabled": true,
+    "imap_address": "imap.example.com",
+    "imap_port": 993,
+    "imap_login": "support@example.com",
+    "imap_password": "an app password",
+    "imap_enable_ssl": true,
+    "smtp_enabled": true,
+    "smtp_address": "smtp.example.com",
+    "smtp_port": 587,
+    "smtp_login": "support@example.com",
+    "smtp_password": "an app password"
+  }
+}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "id": 52,
+  "name": "Support",
+  "channel_type": "Channel::Email",
+  "channel_id": 11,
+  "enable_auto_assignment": true,
+  "greeting_enabled": false,
+  "timezone": "UTC"
+}
+```
+
+</ResponseExample>

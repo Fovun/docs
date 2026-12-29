@@ -1,0 +1,59 @@
+---
+title: "Create an API channel inbox"
+sidebarTitle: "API channel"
+description: "For anything with no connector of its own."
+api: "POST /api/v1/accounts/{account_id}/inboxes"
+---
+
+Fovun posts each message to `webhook_url` and you send replies back through the messages endpoint, so this is the route for an in-house app or a service nobody has built an integration for.
+
+Requires the `inboxes:write` scope.
+
+<ParamField path="account_id" type="integer" required>
+  The account the inbox belongs to.
+</ParamField>
+
+<ParamField body="name" type="string" required>
+  What the inbox is called in the dashboard. Any channel takes this.
+</ParamField>
+
+<ParamField body="channel.type" type="string" required>
+  Must be `api`.
+</ParamField>
+
+<ParamField body="channel.webhook_url" type="string">
+  Where Fovun posts each incoming message.
+</ParamField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST https://app.fovun.com/api/v1/accounts/{account_id}/inboxes \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "name": "Support",
+  "channel": {
+    "type": "api",
+    "webhook_url": "https://example.com/webhook"
+  }
+}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "id": 52,
+  "name": "Support",
+  "channel_type": "Channel::Api",
+  "channel_id": 11,
+  "enable_auto_assignment": true,
+  "greeting_enabled": false,
+  "timezone": "UTC"
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,555 @@
+---
+title: "Connect SDK"
+description: "Sign a user in to your app with their Fovun account, from the browser."
+icon: "plug"
+---
+
+The Connect SDK runs the OAuth flow from your page. It opens Fovun's consent
+screen in a popup, waits for the user to decide, and hands you back an
+authorization code.
+
+It deliberately stops there. It never returns a token, and it never asks for
+your client secret. Exchanging the code happens on your own server, where a
+secret can actually stay secret.
+
+<Note>
+  Every code sample on this page has a tab per framework. Pick yours and the
+  page follows it. A runnable version of all of them lives in
+  `examples/connect` in the Fovun repository, where one command serves the same
+  flow in vanilla JS, Vue and React.
+</Note>
+
+## Install
+
+```html
+<script src="https://app.fovun.com/packs/js/connect.js"></script>
+```
+
+It defines one global, `window.fovunConnect`, and nothing else. It does not
+depend on a framework and it does not touch the page.
+
+<Note>
+  `window.fovunConnect` is separate from `window.vowchatSDK`, which belongs to
+  the chat widget. Loading one does not affect the other.
+</Note>
+
+### As a package
+
+If you would rather not manage a script tag, there is a typed package per
+framework. Each one loads `connect.js` on the first call rather than on import,
+so a page that renders a Connect button costs nothing until the button is
+pressed, and nothing runs during a server render.
+
+<CodeGroup>
+
+```bash React and Next.js
+npm install @fovun/connect-react
+```
+
+```bash Vue and Nuxt
+npm install @fovun/connect-vue
+```
+
+```bash Svelte and SvelteKit
+npm install @fovun/connect-svelte
+```
+
+```bash Angular
+npm install @fovun/connect-angular
+```
+
+```bash Vanilla JS
+npm install @fovun/connect-core
+```
+
+</CodeGroup>
+
+The client is the same object either way, so every sample below applies. Only
+the line that creates it changes.
+
+<CodeGroup>
+
+```tsx React
+import { useFovunConnect } from '@fovun/connect-react';
+
+const fovun = useFovunConnect({
+  clientId: 'your-client-id',
+  baseUrl: 'https://app.fovun.com',
+  redirectUri: 'https://yourapp.com/fovun/callback',
+  scopes: ['profile'],
+});
+```
+
+```vue Vue
+<script setup>
+import { useFovunConnect } from '@fovun/connect-vue';
+
+const fovun = useFovunConnect({
+  clientId: 'your-client-id',
+  baseUrl: 'https://app.fovun.com',
+  redirectUri: 'https://yourapp.com/fovun/callback',
+  scopes: ['profile'],
+});
+</script>
+```
+
+```svelte Svelte
+<script>
+  import { createFovunConnect } from '@fovun/connect-svelte';
+
+  const fovun = createFovunConnect({
+    clientId: 'your-client-id',
+    baseUrl: 'https://app.fovun.com',
+    redirectUri: 'https://yourapp.com/fovun/callback',
+    scopes: ['profile'],
+  });
+</script>
+```
+
+```js Vanilla JS
+import { createConnect } from '@fovun/connect-core';
+
+const fovun = createConnect({
+  clientId: 'your-client-id',
+  baseUrl: 'https://app.fovun.com',
+  redirectUri: 'https://yourapp.com/fovun/callback',
+  scopes: ['profile'],
+});
+```
+
+```ts Angular
+import { FovunConnectService, FOVUN_CONNECT_OPTIONS } from '@fovun/connect-angular';
+
+// In your app config
+providers: [
+  {
+    provide: FOVUN_CONNECT_OPTIONS,
+    useValue: {
+      clientId: 'your-client-id',
+      baseUrl: 'https://app.fovun.com',
+      redirectUri: 'https://yourapp.com/fovun/callback',
+      scopes: ['profile'],
+    },
+  },
+];
+```
+
+</CodeGroup>
+
+<Warning>
+  Call the methods from a real click. Every one of them opens a popup, and a
+  popup opened outside a user gesture is blocked by the browser, which arrives
+  as a `popup blocked` rejection.
+</Warning>
+
+## Sign a user in
+
+<Steps>
+  <Step title="Create a client">
+    ```js
+    const fovun = window.fovunConnect.create({
+      clientId: 'YOUR_CLIENT_ID',
+      baseUrl: 'https://app.fovun.com',
+      redirectUri: 'https://yourapp.com/fovun/callback',
+      scopes: ['conversations:read', 'inboxes:read'],
+    });
+    ```
+
+    The redirect URI must be registered on your app in **Settings > Developers**
+    and must sit inside its allowed origins.
+  </Step>
+
+  <Step title="Add the callback page">
+    The redirect lands on a page of yours, not of Fovun's. That page has one job,
+    which is to hand what it received back to the window that opened it.
+
+    ```html
+    <script src="https://app.fovun.com/packs/js/connect.js"></script>
+    <script>
+      window.fovunConnect.completeSignIn('https://yourapp.com');
+    </script>
+    ```
+
+    Pass your own origin. The SDK posts the code only to that origin, so a page
+    that happens to be listening cannot read it.
+  </Step>
+
+  <Step title="Call signIn from a click">
+    <CodeGroup>
+
+    ```js Vanilla JS
+    button.addEventListener('click', async () => {
+      const { code, codeVerifier, redirectUri } = await fovun.signIn();
+      await fetch('/api/fovun/exchange', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, codeVerifier, redirectUri }),
+      });
+    });
+    ```
+
+    ```vue Vue
+    <script setup>
+    import { ref } from 'vue';
+
+    const account = ref(null);
+
+    const start = async () => {
+      const { code, codeVerifier, redirectUri } = await fovun.signIn();
+      account.value = await fetch('/api/fovun/exchange', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, codeVerifier, redirectUri }),
+      }).then(r => r.json());
+    };
+    </script>
+
+    <template>
+      <button @click="start">Connect Fovun</button>
+    </template>
+    ```
+
+    ```jsx React
+    const [account, setAccount] = useState(null);
+
+    const start = async () => {
+      const { code, codeVerifier, redirectUri } = await fovun.signIn();
+      setAccount(
+        await fetch('/api/fovun/exchange', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code, codeVerifier, redirectUri }),
+        }).then(r => r.json())
+      );
+    };
+
+    return <button onClick={start}>Connect Fovun</button>;
+    ```
+
+    ```tsx Next.js
+    'use client';
+
+    export function ConnectButton() {
+      const start = async () => {
+        const { code, codeVerifier, redirectUri } = await fovun.signIn();
+        // A route handler, so the client secret stays on the server.
+        await fetch('/api/fovun/exchange', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code, codeVerifier, redirectUri }),
+        });
+      };
+
+      return <button onClick={start}>Connect Fovun</button>;
+    }
+    ```
+
+    ```svelte Svelte
+    <script>
+      let account = null;
+
+      const start = async () => {
+        const { code, codeVerifier, redirectUri } = await fovun.signIn();
+        account = await fetch('/api/fovun/exchange', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code, codeVerifier, redirectUri }),
+        }).then(r => r.json());
+      };
+    </script>
+
+    <button on:click={start}>Connect Fovun</button>
+    ```
+
+    ```ts Angular
+    @Component({
+      selector: 'connect-button',
+      template: `<button (click)="start()">Connect Fovun</button>`,
+    })
+    export class ConnectButtonComponent {
+      constructor(private fovun: FovunConnectService, private http: HttpClient) {}
+
+      async start() {
+        const { code, codeVerifier, redirectUri } = await this.fovun.signIn();
+        await firstValueFrom(
+          this.http.post('/api/fovun/exchange', { code, codeVerifier, redirectUri })
+        );
+      }
+    }
+    ```
+
+    </CodeGroup>
+
+    Call it from the click itself rather than after an `await`. A browser only
+    allows a popup while it is still handling the click that asked for one.
+  </Step>
+
+  <Step title="Exchange the code on your server">
+    ```bash
+    curl -X POST "https://app.fovun.com/oauth/token" \
+      -d grant_type=authorization_code \
+      -d code=THE_CODE \
+      -d code_verifier=THE_VERIFIER \
+      -d client_id=YOUR_CLIENT_ID \
+      -d client_secret=YOUR_CLIENT_SECRET \
+      -d redirect_uri=https://yourapp.com/fovun/callback
+    ```
+
+    Send `code_verifier` as well as the code. Fovun checks it against the
+    challenge the SDK sent at the start, which is what stops a stolen code from
+    being usable by whoever stole it.
+  </Step>
+</Steps>
+
+## What the user sees
+
+The popup shows Fovun's consent screen. It names your app, lists what it will be
+able to do grouped by area rather than as one flat list of scope strings, and
+says which Fovun account they are signed in as.
+
+<Frame caption="The consent screen, asking for six scopes across four areas.">
+  <img src="/images/oauth-consent-screen.png" alt="Fovun consent screen showing the app name, scopes grouped under Conversations, Inboxes, Contacts and Reports, and Authorize and Deny buttons" />
+</Frame>
+
+Each heading is a resource and each line under it is an access level, so the six
+scopes above read as four areas rather than six separate powers. Ask for
+the scopes you need and no more, since the screen makes a long list obvious.
+
+## The second time a user connects
+
+The consent screen appears once. After that, `signIn` returns a code without
+asking again, as long as the user still has a live token for your app with the
+same scopes.
+
+This is deliberate. Fovun skips the screen when it already holds an active token
+issued to the same app, for the same user, covering the same scopes. It is the
+behaviour every OAuth provider has, and it is why reconnecting to a service you
+already use does not ask you twice.
+
+Three things change that, and it is worth knowing which is which.
+
+| What happens | Does the screen come back |
+| --- | --- |
+| You ask for a scope the user has not granted before | Yes, for the whole set |
+| Every token for your app has expired or been revoked | Yes |
+| The token is still live and the scopes match | No, it returns straight away |
+
+<Note>
+  A user disconnects your app under **Profile settings > Authorized apps**, or
+  under **Settings > Developers** if they are an administrator. Revoking there
+  takes away every token your app holds for them, so it stops working at once
+  and the next `signIn` asks for consent again.
+</Note>
+
+Signing out of your own app does not revoke anything, because the grant belongs
+to Fovun rather than to your session. If you are testing and want the screen
+every time, revoke on that page between attempts. Clearing cookies does nothing
+to the grant.
+
+## Sign up
+
+A user without a Fovun account cannot consent to anything yet, so `signUp`
+opens Fovun's own sign up page in a popup. It carries Fovun's branding rather
+than yours, and it never redirects back to your application.
+
+<Steps>
+  <Step title="Open the sign up page">
+    ```js
+    await fovun.signUp();
+    ```
+
+    The promise resolves when the popup closes. After the account is created
+    the page tells the user to check their email and closes itself, so in the
+    normal case it resolves without the user doing anything.
+  </Step>
+  <Step title="The user verifies their email">
+    This happens in their inbox, outside your application and outside the
+    popup. Nothing you can call moves it along.
+  </Step>
+  <Step title="Sign them in">
+    ```js
+    const result = await fovun.signIn();
+    ```
+
+    This is the step that asks for consent, which a new account still has to
+    give.
+  </Step>
+</Steps>
+
+<Warning>
+  Do not call `signIn` straight after `signUp` resolves. A new account is
+  created unverified and cannot authenticate until the user clicks the link in
+  their email, so an immediate `signIn` drops the user on a sign in form they
+  cannot get past.
+
+  Treat sign up as the end of the visit. Tell the user to check their email,
+  and let them start the connect flow again when they come back.
+</Warning>
+
+A reasonable shape for this, given the user is leaving either way:
+
+```js
+async function connect() {
+  try {
+    return await fovun.signIn();
+  } catch (error) {
+    if (error.message !== 'closed') throw error;
+
+    await fovun.signUp();
+    showMessage('Check your email to verify your address, then connect again.');
+    return null;
+  }
+}
+```
+
+## Handling the ways it ends
+
+`signIn` rejects rather than resolving with an error object.
+
+| Message | What happened |
+| --- | --- |
+| `closed` | The user closed the popup without deciding |
+| `access_denied` | The user pressed Deny |
+| `state mismatch` | The reply did not belong to this request, and was discarded |
+| `popup blocked` | The browser refused the window, usually because the call did not come from a click |
+
+```js
+try {
+  const result = await fovun.signIn();
+} catch (error) {
+  if (error.message === 'closed') return;
+  showError(error.message);
+}
+```
+
+## Desktop and mobile apps
+
+`signIn`, `signUp` and `connectChannel` all open a popup and then keep talking
+to it, waiting for a message back and watching for the user closing it. That
+works in a browser. It does not work inside an app's web view, because a web
+view has no popups to give.
+
+Measured in a Tauri app, from a real click:
+
+```json
+{ "windowOpenReturned": "null", "signIn": "popup blocked" }
+```
+
+`window.open` returns `null`, so the SDK raises `popup blocked` straight away.
+The same applies to Electron, iOS `WKWebView` and Android `WebView`. Sending
+the URL out to the system browser does not rescue it either, since that window
+has no `window.opener` pointing back at your app for the reply to travel along.
+
+Use `authorizeUrl` instead. It builds the same URL the popup would have opened
+and hands it to you, so your app decides how to show it and how to catch the
+result.
+
+```js
+import { createConnect } from '@fovun/connect-core';
+
+const connect = createConnect({ clientId, baseUrl, redirectUri });
+
+// You generate these, and you keep the verifier: it is what proves the code
+// coming back belongs to the request that went out.
+const state = crypto.randomUUID();
+const verifier = createVerifier();
+const challenge = await sha256Base64Url(verifier);
+
+const url = await connect.authorizeUrl({ state, challenge, scopes: ['profile'] });
+```
+
+Then open `url` the way your platform expects, and handle the redirect back to
+your `redirectUri`. Desktop apps usually take one of two routes.
+
+<AccordionGroup>
+  <Accordion title="A loopback address">
+    Serve `http://127.0.0.1:<port>/callback` from inside your app and register
+    it as the redirect URI. It works everywhere and needs no registration with
+    the operating system. The cost is that the user sees a `127.0.0.1` address
+    in their browser during the flow, and the tab cannot close itself.
+  </Accordion>
+  <Accordion title="A custom scheme">
+    Register something like `yourapp://callback` with the operating system and
+    use that as the redirect URI. The user never sees a local address and the
+    browser hands control straight back to your app. It needs platform setup:
+    `tauri-plugin-deep-link` for Tauri, `app.setAsDefaultProtocolClient` for
+    Electron, an intent filter on Android, or a URL type on iOS.
+  </Accordion>
+</AccordionGroup>
+
+<Note>
+  The web-view limitation above is measured. The `authorizeUrl` flow that
+  follows it is built from the SDK's own types and the OAuth exchange the
+  browser flow already performs, but it has not been run end to end in an app.
+  Treat the shape as correct and verify the specifics against your platform.
+</Note>
+
+## Reference
+
+### create(options)
+
+<ParamField body="clientId" type="string" required>
+  Your app's client ID from **Settings > Developers**.
+</ParamField>
+
+<ParamField body="baseUrl" type="string" required>
+  Your Fovun installation, such as `https://app.fovun.com`. A trailing slash is
+  ignored.
+</ParamField>
+
+<ParamField body="redirectUri" type="string" required>
+  The page the consent screen returns to. Must be registered on your app.
+</ParamField>
+
+<ParamField body="scopes" type="string[]">
+  The scopes to request. There are no defaults, so a token is never broader than
+  what you asked for. See [Scopes](/scopes).
+</ParamField>
+
+### signIn(options)
+
+Opens the consent screen and resolves with `{ code, codeVerifier, redirectUri }`.
+Pass `{ scopes }` to override the scopes given to `create` for this one call.
+
+### signUp()
+
+Opens Fovun's sign up page and resolves when the popup closes, which it now
+does on its own once the account is created. The new account is unverified, so
+it cannot sign in until the user clicks the link in their email. See
+[Sign up](#sign-up).
+
+### authorizeUrl(options)
+
+Builds the authorize URL this client would otherwise open in a popup, for a
+flow you drive yourself. Required for desktop and mobile apps, where popups do
+not exist.
+
+| Option | Type | Notes |
+| --- | --- | --- |
+| `state` | `string` | Yours to generate and to check when the redirect comes back. |
+| `challenge` | `string` | The PKCE code challenge. Keep the verifier it came from. |
+| `scopes` | `string[]` | Optional. Falls back to the scopes given to `create`. |
+
+Returns a `Promise<string>`. It opens nothing and waits for nothing.
+
+### completeSignIn(openerOrigin)
+
+Called on your callback page. Reads the redirect's query and posts it to the
+window that opened it. Pass your own origin.
+
+## What the SDK does for you
+
+It generates a PKCE verifier and sends its SHA-256 challenge, so the
+authorization code is tied to the page that asked for it.
+
+It generates a random `state` and refuses any reply that does not carry it back,
+so a reply started by somebody else is discarded.
+
+It ignores messages from any origin other than your Fovun installation, so
+another frame on your page cannot feed it a code.
+
+<Warning>
+  It does not exchange the code, and it should not. Every Fovun app is
+  confidential, so the exchange needs your client secret. A secret in a page is
+  readable by anyone who opens the developer tools.
+</Warning>

@@ -1,0 +1,196 @@
+---
+title: "Desktop apps"
+description: "Running the Fovun SDKs inside Tauri and other web views, and the native work each part needs."
+---
+
+A desktop app shows your pages in a web view, and a web view is not a browser.
+It has no tabs, no popups, and no media permissions of its own. Everything in
+the SDKs that leaves the page needs the app to handle it.
+
+This page is written from a working Tauri harness in `examples/native/tauri`.
+Every result quoted here was measured in it rather than reasoned about.
+
+## What needs native work
+
+| Feature | In a browser | In a web view |
+| --- | --- | --- |
+| Chat widget | works | works |
+| Contact channel links | opens a tab | **denied** until you handle it |
+| Voice calls | asks permission | **no media api** until you bundle the app |
+| `connect.signIn()` | opens a popup | **never works**, there are no popups |
+| Channel connect | opens a popup | needs a window you open yourself |
+
+## Content Security Policy
+
+In Tauri the policy lives in `tauri.conf.json`, not in a header you send, and
+Tauri injects it for you.
+
+```json tauri.conf.json
+{
+  "app": {
+    "security": {
+      "csp": "default-src 'self'; script-src 'self' https://app.fovun.com; style-src 'self' 'unsafe-inline'; frame-src https://app.fovun.com; connect-src 'self' ipc: http://ipc.localhost https://app.fovun.com; img-src 'self' data: https://app.fovun.com; media-src https://app.fovun.com; font-src 'self' data: https://app.fovun.com",
+      "dangerousDisableAssetCspModification": ["style-src"]
+    }
+  }
+}
+```
+
+<Warning>
+  That last line is not optional, despite its name. Tauri adds a nonce to
+  `style-src`, and a nonce makes the browser ignore `'unsafe-inline'`. The
+  widget's stylesheet is then dropped and the chat renders with no styling: the
+  panel shrinks to a small box and its contents spill out below it.
+
+  Measured, before and after:
+
+  ```text
+  blocked: style-src-elem      holder 408x157   position static
+  blocked: none                holder 480x728   position fixed
+  ```
+</Warning>
+
+If something is missing and no error appears, ask the page what was refused.
+
+```js
+document.addEventListener('securitypolicyviolation', e => {
+  console.log(e.violatedDirective, e.blockedURI);
+});
+```
+
+## Links out of the widget
+
+The widget's contact rows are `target="_blank"` links. A web view has no tab to
+open them in, so Tauri answers the request with `Deny` and the click does
+nothing at all, silently.
+
+Send them to the real browser instead.
+
+```rust src-tauri/src/main.rs
+.on_new_window(move |url, _features| {
+    let _ = handle.opener().open_url(url.to_string(), None::<&str>);
+    NewWindowResponse::Deny
+})
+```
+
+## Voice calls
+
+A call needs the microphone, and WebKit hides the media APIs entirely unless
+your app declares why it wants them. A binary run with `cargo run` has no
+`Info.plist`, so there is nothing to declare and nothing for the widget to call.
+
+```text
+bare binary          mediaDevices: false   the api does not exist
+bundled .app         mediaDevices: true    microphone: granted
+```
+
+Add the usage descriptions to your bundle and the call button works.
+
+```json tauri.conf.json
+{
+  "bundle": {
+    "macOS": {
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "Voice calls with support.",
+        "NSCameraUsageDescription": "Video calls with support."
+      }
+    }
+  }
+}
+```
+
+## Signing a user in
+
+`connect.signIn()` opens a popup and then talks to it. Measured in Tauri from a
+real click:
+
+```json
+{ "windowOpenReturned": "null", "signIn": "popup blocked" }
+```
+
+Use `authorizeUrl` instead, show it in a window your app owns, and stop the
+redirect before it loads. Nothing has to be listening on the redirect address.
+
+```rust src-tauri/src/main.rs
+WebviewWindowBuilder::new(app, "oauth", WebviewUrl::External(parsed))
+    .inner_size(600.0, 740.0)
+    // Meta's SDK opens its own popup and talks to it, so these are allowed in
+    // place rather than sent out to the browser.
+    .on_new_window(|_url, _features| NewWindowResponse::Allow)
+    .on_navigation(move |target| {
+        if target.as_str().starts_with(&redirect_prefix) {
+            // Hand the code to the page, then stop the navigation.
+            return false;
+        }
+        true
+    })
+    .build()?;
+```
+
+<Note>
+  The two new-window answers are deliberately opposite. Your main window sends
+  new windows out to the browser, because those are contact links. The connect
+  window allows them in place, because a provider's popup has to keep talking
+  to the page that opened it.
+</Note>
+
+## Keep the token in the native layer
+
+A desktop app has a native side, which is a better place for a credential than
+a web view. Do the token exchange and your API calls there, and let the page
+receive only what it draws.
+
+```rust src-tauri/src/main.rs
+#[tauri::command]
+async fn exchange_and_list(code: String, verifier: String) -> Result<Value, String> {
+    // POST /oauth/token, then the api calls, all with the token held here.
+    // The page never sees it.
+}
+```
+
+<Warning>
+  A Connect app cannot discover which account it was granted access to. Every
+  scoped endpoint sits under `/api/v1/accounts/:id/`, the redirect returns only
+  `code` and `state`, and endpoints without a declared scope are refused for
+  OAuth tokens. Configure the account id until this changes.
+</Warning>
+
+## Connecting channels
+
+Mint a ticket with your token, then open its url in the same kind of window and
+catch `return_to` coming back. `return_to` must be inside your app's allowed
+origins or the request is refused.
+
+```rust src-tauri/src/main.rs
+let reply: Value = client
+    .post(format!("{base}/api/v1/accounts/{account}/channel_connects"))
+    .bearer_auth(&access)
+    .json(&json!({ "channel_type": channel_type, "return_to": return_to }))
+    .send().await?.json().await?;
+```
+
+<Info>
+  Facebook and WhatsApp behave differently from the rest. Meta runs them through
+  its JavaScript SDK rather than a redirect, so the ticket lands on Fovun's own
+  setup screen and Meta's SDK opens a further popup from there. That popup needs
+  `NewWindowResponse::Allow`, and it needs a click behind it, which is the
+  browser's rule rather than something Fovun can skip.
+</Info>
+
+## Two things that will waste your time
+
+<AccordionGroup>
+  <Accordion title="Your frontend is compiled into the binary">
+    Tauri embeds `frontendDist` at compile time. Editing your HTML and
+    relaunching changes nothing: you are still running the old page. Rebuild.
+
+    Checking the binary with `strings` will not tell you either, because the
+    embedded assets are compressed.
+  </Accordion>
+  <Accordion title="Events need a capability before the page may listen">
+    Passing a result from Rust with `emit` requires a capability declared for
+    the frontend. Without one the event is emitted into nothing, with no error
+    at either end. Calling a function on the page with `eval` needs no
+    capability and fails loudly if it fails at all.
+  </Accordion>
+</AccordionGroup>

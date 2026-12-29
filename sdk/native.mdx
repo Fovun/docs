@@ -1,0 +1,544 @@
+---
+title: "Native apps"
+description: "Embed the Fovun chat widget in iOS, Android and Flutter apps using a web view."
+keywords: ["swift", "kotlin", "java", "flutter", "ios", "android", "webview", "native", "mobile"]
+---
+
+There is no native Fovun SDK for iOS or Android. The widget is a web application, and
+native apps embed it in a web view pointed at your Fovun instance. Everything a
+native integration needs is in the URL contract below.
+
+<Note>
+  The `swift`, `kotlin` and `java` packages in the Fovun SDK list are REST API
+  clients for the server API. They do not render chat. Use this page for chat.
+</Note>
+
+## The URL contract
+
+Load this address in a web view:
+
+```text
+https://app.fovun.com/widget?website_token=YOUR_WEBSITE_TOKEN
+```
+
+The page sets no `X-Frame-Options`, so it is safe to embed. It accepts exactly
+two query parameters.
+
+| Parameter | Required | Purpose |
+| --- | --- | --- |
+| `website_token` | Yes | Identifies the inbox. It is the same public token used in web embeds. |
+| `cw_conversation` | No | Restores a person's existing conversation. See below. |
+
+## Keeping the same person across launches
+
+This is the part that native integrations get wrong, and it is silent when you
+do. **A load without `cw_conversation` always creates a brand new contact.** Open
+the app five times and your agents see five strangers with no history.
+
+On first load the page writes the person's session token into the document:
+
+```js
+window.authToken = 'eyJhbGciOi...'
+```
+
+Read it once, store it in your platform's secure storage, and pass it back as
+`cw_conversation` on every later launch. The same contact and their whole
+conversation history come back.
+
+<Warning>
+  Treat that token as a credential. It grants access to that person's
+  conversation. Keep it in the Keychain on iOS or EncryptedSharedPreferences on
+  Android, never in plain preferences or a log line.
+</Warning>
+
+```text Second and later launches
+https://app.fovun.com/widget?website_token=YOUR_WEBSITE_TOKEN&cw_conversation=STORED_TOKEN
+```
+
+Persisting the web view's cookies works too, because the page keeps the same
+value in a `cw_conversation` cookie. Handling the token yourself is more
+predictable, since it survives a cookie store being cleared.
+
+## Web view requirements
+
+The widget needs more than the default web view configuration.
+
+<AccordionGroup>
+  <Accordion title="JavaScript and DOM storage">
+    Android needs `domStorageEnabled` set explicitly. It is off by default,
+    and `WKWebView` has it on with nothing to set.
+
+    ```kotlin
+    web.settings.javaScriptEnabled = true
+    web.settings.domStorageEnabled = true
+    ```
+
+    <Warning>
+      Leaving it off does not look like a failure. Measured in an emulator, the
+      chat still rendered and still minted a session, so it appears to work:
+
+      ```text
+      off   token 153 chars   9 elements   localStorage: TypeError
+      on    token 153 chars   9 elements   localStorage: ok
+      ```
+
+      What breaks is everything that needs to remember: the session cannot be
+      kept, so each visit becomes a new person.
+    </Warning>
+  </Accordion>
+  <Accordion title="Persistent cookies">
+    Use a persistent cookie store rather than an ephemeral one, or the session
+    is discarded when the app closes even if you did everything else right.
+  </Accordion>
+  <Accordion title="Links that leave the chat">
+    If your inbox lists other contact channels, those entries open with
+    `target="_blank"`. A web view ignores that by default, so the rows do
+    nothing. Intercept new window requests and hand the URL to the system
+    browser or the relevant app.
+  </Accordion>
+  <Accordion title="File uploads">
+    Attachments use a file input. On Android you must implement
+    `onShowFileChooser` or the attach button does nothing at all.
+  </Accordion>
+</AccordionGroup>
+
+## What each platform gives you
+
+All four were built and run against the same server, in the same emulator or
+web view, with the same four probes.
+
+| | Session token | Storage | Header controls |
+| --- | --- | --- | --- |
+| Kotlin, with a bridge | yes | needs enabling | yes |
+| Kotlin or Java, plain | yes | needs enabling | no |
+| Flutter, `webview_flutter` | yes | on by default | no |
+| Swift, `WKWebView` | yes | on by default | no |
+
+The header controls column is not a defect. The widget only draws close,
+popout, dark mode and call when it is in an iframe or can see a host bridge,
+so a plain web view gets none of them until you supply one. See
+[Links the web view cannot open](#links-the-web-view-cannot-open) for the
+other half of that story.
+
+## Turning on the header controls
+
+The widget draws its close, popout, dark mode and call controls only when it
+is in an iframe or can see a host bridge. A plain native web view is neither,
+so the header comes up empty and nothing tells you why. Supplying the bridge
+turns them on, and it is one line on every platform.
+
+<CodeGroup>
+
+```kotlin Android (Kotlin)
+web.addJavascriptInterface(object {
+    @JavascriptInterface
+    fun postMessage(message: String) { /* the widget asking your app to act */ }
+}, "ReactNativeWebView")
+```
+
+```java Android (Java)
+webView.addJavascriptInterface(new Object() {
+    @JavascriptInterface
+    public void postMessage(String message) { }
+}, "ReactNativeWebView");
+```
+
+```dart Flutter
+controller.addJavaScriptChannel(
+  'ReactNativeWebView',
+  onMessageReceived: (m) { },
+);
+```
+
+```swift Swift
+config.userContentController.add(self, name: "ReactNativeWebView")
+```
+
+</CodeGroup>
+
+Measured, with and without it, in the same app against the same server:
+
+```text
+without the bridge    9 interactive elements, no header controls
+with the bridge      12 interactive elements, header controls drawn
+```
+
+<Note>
+  The name is a React Native convention and the widget looks for it by name, so
+  spell it exactly. Your app does not have to be React Native, and the messages
+  that arrive are worth handling rather than discarding: closing the chat is
+  one of them, and a native app has no other way to hear it.
+</Note>
+
+## Voice calls need a secure context
+
+A web view only exposes `navigator.mediaDevices` on a page it considers
+secure, which means HTTPS or localhost. Nothing else turns it on: not an
+Android permission, not `onPermissionRequest`, not a manifest entry. Without
+it the call button is drawn and does nothing, because the API it reaches for
+is not there.
+
+The emulator address `10.0.2.2` is the usual way to reach a dev server, and it
+is not secure. Measured in an Android emulator against the same server:
+
+```text
+http://10.0.2.2:3500    isSecureContext false   navigator.mediaDevices undefined
+http://localhost:3500   isSecureContext true    navigator.mediaDevices object
+```
+
+Route the emulator to localhost instead, which costs one command and no code:
+
+```bash
+adb reverse tcp:3500 tcp:3500
+```
+
+Then allow cleartext for it, since `10.0.2.2` alone is the common setting:
+
+```xml network_security_config.xml
+<domain includeSubdomains="false">localhost</domain>
+```
+
+In production this is not a concern, because your Fovun host is HTTPS. It bites
+only in development, and it looks like a broken button rather than a missing
+permission.
+
+A working call needs four separate things, and missing any one of them looks
+the same from the page: a button that does nothing.
+
+```text
+1  a secure context          or navigator.mediaDevices is undefined
+2  RECORD_AUDIO              declared, and granted at runtime
+3  onPermissionRequest       answered, or the page's request is refused
+4  a real input device       or getUserMedia throws NotReadableError
+```
+
+```kotlin
+web.webChromeClient = object : WebChromeClient() {
+    override fun onPermissionRequest(request: PermissionRequest?) {
+        runOnUiThread { request?.grant(request.resources) }
+    }
+}
+```
+
+<Note>
+  Point four is the one that surprises people on an emulator. Booting it with
+  `-no-audio` leaves it with no input device, and the host operating system
+  must also let the emulator use a microphone. Until both are true,
+  `getUserMedia` rejects with `NotReadableError` even though every permission
+  on the Android side was granted. On macOS, grant the microphone to the
+  emulator, or to the terminal application you started it from.
+</Note>
+
+## Links the web view cannot open
+
+Contact channels are `whatsapp:`, `tg:`, `mailto:` and similar. A web view
+cannot load any of them and replaces your chat with its own error page:
+
+```text
+The webpage at whatsapp://send/?phone=... could not be loaded because:
+net::ERR_UNKNOWN_URL_SCHEME
+```
+
+Hand anything that is not your own host to the system instead.
+
+```kotlin
+override fun shouldOverrideUrlLoading(
+    view: WebView?,
+    request: WebResourceRequest?
+): Boolean {
+    val target = request?.url ?: return false
+    if (target.scheme == "http" || target.scheme == "https") {
+        if (target.host == Uri.parse(baseUrl).host) return false
+    }
+    return try {
+        startActivity(Intent(Intent.ACTION_VIEW, target))
+        true
+    } catch (e: ActivityNotFoundException) {
+        // Nothing installed opens it, which on an emulator is most apps.
+        // Saying so beats a blank error page.
+        true
+    }
+}
+```
+
+On `WKWebView` the same job is done by returning `.cancel` from
+`decidePolicyFor` and calling `UIApplication.shared.open`.
+
+## Platform examples
+
+<Info>
+  The URL contract and the Swift path are verified against a running Fovun
+  instance. The session capture and restore below, and the blank-target link
+  handling, were checked in a real `WKWebView` using the harness in
+  `examples/native/swift-webview`. Two iOS-only pieces are not covered there
+  because it runs on macOS: `UIApplication.open` and Keychain storage.
+
+  The Kotlin path is verified too, in an Android emulator using the harness in
+  `examples/native/android`: the token is captured, replaying it restores the
+  same person rather than creating another, and `domStorageEnabled` behaves as
+  described below.
+
+  The Java sample is verified too: it was compiled and run as its own activity
+  in the same emulator, minting a session and reaching storage exactly as the
+  Kotlin path does. It renders nine interactive elements rather than twelve,
+  because it supplies no bridge and so gets no header controls.
+
+  The Flutter path is verified as well, built with `webview_flutter` and run in
+  the same emulator. Note that the plugin enables DOM storage for you, unlike a
+  raw Android `WebView`, so the storage trap below does not apply there.
+</Info>
+
+<CodeGroup>
+
+```swift iOS (WKWebView)
+import WebKit
+
+final class ChatViewController: UIViewController {
+    private var webView: WKWebView!
+    private let websiteToken = "YOUR_WEBSITE_TOKEN"
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+
+        let config = WKWebViewConfiguration()
+        // The default store is persistent. An ephemeral one throws the
+        // conversation away when the app closes.
+        config.websiteDataStore = .default()
+
+        webView = WKWebView(frame: view.bounds, configuration: config)
+        webView.uiDelegate = self
+        view.addSubview(webView)
+
+        var components = URLComponents(string: "https://app.fovun.com/widget")!
+        var items = [URLQueryItem(name: "website_token", value: websiteToken)]
+        if let stored = ChatTokenStore.read() {
+            items.append(URLQueryItem(name: "cw_conversation", value: stored))
+        }
+        components.queryItems = items
+
+        webView.load(URLRequest(url: components.url!))
+    }
+
+    // Capture the session token once the page has produced it, so the next
+    // launch is the same person rather than a new one.
+    func captureToken() {
+        webView.evaluateJavaScript("window.authToken") { value, _ in
+            if let token = value as? String, !token.isEmpty {
+                ChatTokenStore.write(token)
+            }
+        }
+    }
+}
+
+extension ChatViewController: WKUIDelegate {
+    // Contact channel rows use target="_blank". Without this they do nothing.
+    func webView(_ webView: WKWebView,
+                 createWebViewWith configuration: WKWebViewConfiguration,
+                 for navigationAction: WKNavigationAction,
+                 windowFeatures: WKWindowFeatures) -> WKWebView? {
+        if let url = navigationAction.request.url {
+            UIApplication.shared.open(url)
+        }
+        return nil
+    }
+}
+```
+
+```kotlin Android (Kotlin)
+import android.webkit.CookieManager
+import android.webkit.WebView
+
+class ChatActivity : AppCompatActivity() {
+    private lateinit var webView: WebView
+    private val websiteToken = "YOUR_WEBSITE_TOKEN"
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        webView = WebView(this)
+        setContentView(webView)
+
+        // Both are off by default and the widget needs both.
+        webView.settings.javaScriptEnabled = true
+        webView.settings.domStorageEnabled = true
+
+        CookieManager.getInstance().setAcceptCookie(true)
+
+        val url = Uri.parse("https://app.fovun.com/widget")
+            .buildUpon()
+            .appendQueryParameter("website_token", websiteToken)
+            .apply {
+                ChatTokenStore.read(this@ChatActivity)?.let {
+                    appendQueryParameter("cw_conversation", it)
+                }
+            }
+            .build()
+            .toString()
+
+        webView.loadUrl(url)
+    }
+
+    // Store the token so the next launch restores the same person.
+    private fun captureToken() {
+        webView.evaluateJavascript("window.authToken") { value ->
+            val token = value?.trim('"')
+            if (!token.isNullOrEmpty() && token != "null") {
+                ChatTokenStore.write(this, token)
+            }
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        CookieManager.getInstance().flush()
+    }
+}
+```
+
+```java Android (Java)
+import android.webkit.CookieManager;
+import android.webkit.WebView;
+
+public class ChatActivity extends AppCompatActivity {
+    private WebView webView;
+    private static final String WEBSITE_TOKEN = "YOUR_WEBSITE_TOKEN";
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        webView = new WebView(this);
+        setContentView(webView);
+
+        // Both are off by default and the widget needs both.
+        webView.getSettings().setJavaScriptEnabled(true);
+        webView.getSettings().setDomStorageEnabled(true);
+
+        CookieManager.getInstance().setAcceptCookie(true);
+
+        Uri.Builder builder = Uri.parse("https://app.fovun.com/widget")
+                .buildUpon()
+                .appendQueryParameter("website_token", WEBSITE_TOKEN);
+
+        String stored = ChatTokenStore.read(this);
+        if (stored != null) {
+            builder.appendQueryParameter("cw_conversation", stored);
+        }
+
+        webView.loadUrl(builder.build().toString());
+    }
+
+    private void captureToken() {
+        webView.evaluateJavascript("window.authToken", value -> {
+            if (value != null && !value.equals("null")) {
+                ChatTokenStore.write(this, value.replace("\"", ""));
+            }
+        });
+    }
+}
+```
+
+```dart Flutter (webview_flutter)
+import 'package:webview_flutter/webview_flutter.dart';
+
+class ChatPage extends StatefulWidget {
+  const ChatPage({super.key});
+
+  @override
+  State<ChatPage> createState() => _ChatPageState();
+}
+
+class _ChatPageState extends State<ChatPage> {
+  static const websiteToken = 'YOUR_WEBSITE_TOKEN';
+  late final WebViewController controller;
+
+  @override
+  void initState() {
+    super.initState();
+
+    controller = WebViewController()
+      ..setJavaScriptMode(JavaScriptMode.unrestricted);
+
+    _load();
+  }
+
+  Future<void> _load() async {
+    final stored = await ChatTokenStore.read();
+
+    final uri = Uri.https('app.fovun.com', '/widget', {
+      'website_token': websiteToken,
+      // Leaving this out makes every launch a new person.
+      if (stored != null) 'cw_conversation': stored,
+    });
+
+    await controller.loadRequest(uri);
+  }
+
+  Future<void> _captureToken() async {
+    final value = await controller.runJavaScriptReturningResult(
+      'window.authToken',
+    );
+    final token = value.toString().replaceAll('"', '');
+    if (token.isNotEmpty && token != 'null') {
+      await ChatTokenStore.write(token);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      Scaffold(body: WebViewWidget(controller: controller));
+}
+```
+
+</CodeGroup>
+
+## Connecting channels from a native app
+
+Connect works in a native app, but not through `signIn()`, which opens a popup
+and then talks to it. A native app has no popup to talk to. Use `authorizeUrl`,
+show it in a web view you own, and stop the redirect before it loads. Nothing
+has to be listening on the redirect address.
+
+Verified end to end in an Android app against a running instance:
+
+```text
+sign in with PKCE        code returned, state matched
+token exchange           done natively, token never entered the web view
+list inboxes             account 28, 16 inboxes
+mint channel tickets     instagram, youtube, linkedin_personal,
+                         linkedin_page, gmail, facebook, whatsapp
+return_to round trip     came back and was read by the app
+```
+
+```kotlin
+override fun shouldOverrideUrlLoading(
+    view: WebView?,
+    request: WebResourceRequest?
+): Boolean {
+    val target = request?.url ?: return false
+    if (!target.toString().startsWith(redirect)) return false
+    handleReturn(target)   // read code and state, then exchange
+    return true            // stop the navigation
+}
+```
+
+<Note>
+  Do the token exchange in your app rather than in the page, and keep the
+  result there. The web view then only ever shows the provider's own screens,
+  and nothing secret is put into it.
+</Note>
+
+A return carrying `error = nothing was connected` means the person closed the
+provider's screen without finishing. It is a cancel, not a failure, and the
+ticket is simply unused.
+
+<Warning>
+  A Connect app cannot discover which account it was granted access to. Every
+  scoped endpoint sits under `/api/v1/accounts/:id/`, and the redirect returns
+  only `code` and `state`. Configure the account id until this changes.
+</Warning>
+
+## Identifying the person yourself
+
+The web `setUser` method is not reachable from a web view this way. If you
+already know who the person is, create or update the contact through the server
+API using one of the server SDKs, then open the widget with the
+`cw_conversation` token for that contact.

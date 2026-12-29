@@ -1,0 +1,49 @@
+---
+title: "MCP"
+description: "Give an AI agent access to your Fovun workspace."
+---
+
+Fovun's MCP server puts your conversations, contacts and channels in reach of an
+AI assistant. You sign in with your own Fovun account and approve what it may
+do. No API key is copied anywhere.
+
+```
+https://mcp.fovun.com/mcp
+```
+
+<CardGroup cols={3}>
+  <Card title="128 operations" icon="wrench">
+    Everything in the REST API.
+  </Card>
+  <Card title="Your account" icon="user-check">
+    Tools run as you, within the scopes you approved.
+  </Card>
+  <Card title="Any client" icon="plug">
+    One address for every MCP client.
+  </Card>
+</CardGroup>
+
+## Pick your client
+
+<CardGroup cols={3}>
+  <Card title="ChatGPT" href="/mcp/chatgpt" />
+  <Card title="Codex" href="/mcp/codex" />
+  <Card title="Claude Web" href="/mcp/claude-web" />
+  <Card title="Claude Code" href="/mcp/claude-code" />
+  <Card title="Cursor" href="/mcp/cursor" />
+  <Card title="Gemini" href="/mcp/gemini" />
+  <Card title="Gemini CLI" href="/mcp/gemini-cli" />
+  <Card title="Grok" href="/mcp/grok" />
+  <Card title="Lovable" href="/mcp/lovable" />
+  <Card title="Manus" href="/mcp/manus" />
+  <Card title="Superhuman" href="/mcp/superhuman" />
+</CardGroup>
+
+## Tools load as they are needed
+
+A client is offered 15 tools, not 128. Handing a model everything at once makes
+it choose worse. The rest are found with `search_tools`, which takes plain words
+like `sla policy` and adds what it finds to the tool list.
+
+Finding a tool is not permission to use it. The token carries the scopes you
+approved and Fovun refuses anything outside them.

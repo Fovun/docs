@@ -1,0 +1,271 @@
+---
+title: "Channels"
+description: "Every way a channel becomes an inbox, from a web widget to a provider that needs a browser."
+---
+
+Replace `{account_id}` with your account id, and send your key in the `api_access_token` header.
+
+## Create a web widget inbox
+
+`POST /api/v1/accounts/{account_id}/inboxes`
+
+Requires the `inboxes:write` scope.
+
+<Note>
+  The live chat bubble you embed on a website. `website_url` is the only channel field required to create one. Everything else about the widget, its colour, its greeting and its pre-chat form, is set afterwards with an update.
+</Note>
+
+```bash cURL
+curl -X POST "https://app.fovun.com/api/v1/accounts/1/inboxes" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "name": "Docs web widget example",
+  "channel": {
+    "type": "web_widget",
+    "website_url": "https://example.com"
+  }
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "id": 52,
+  "avatar_url": "",
+  "channel_id": 11,
+  "name": "Docs web widget example",
+  "channel_type": "Channel::WebWidget",
+  "contact_link": null,
+  "greeting_enabled": false,
+  "greeting_message": null,
+  "working_hours_enabled": false,
+  "enable_email_collect": true,
+  "csat_survey_enabled": false,
+  "csat_config": {},
+  "enable_auto_assignment": true,
+  "auto_assignment_config": {},
+  "out_of_office_message": null,
+  "working_hours": [
+    {
+      "day_of_week": 0,
+      "closed_all_day": true,
+      "open_hour": null,
+      "open_minutes": null,
+      "close_hour": null,
+      "close_minutes": null,
+      "open_all_day": false
+    },
+    {
+      "day_of_week": 1,
+      "closed_all_day": false,
+      "open_hour": 9,
+      "open_minutes": 0,
+      "close_hour": 17,
+      "close_minutes": 0,
+      "open_all_day": false
+    },
+    {
+      "day_of_week": 2,
+      "closed_all_day": false,
+      "open_hour": 9,
+      "open_minutes": 0,
+      "close_hour": 17,
+      "close_minutes": 0,
+      "open_all_day": false
+    },
+    {
+      "day_of_week": 3,
+      "closed_all_day": false,
+      "open_hour": 9,
+      "open_minutes": 0,
+      "close_hour": 17,
+      "close_minutes": 0,
+      "open_all_day": false
+    },
+    {
+      "day_of_week": 4,
+      "closed_all_day": false,
+      "open_hour": 9,
+      "open_minutes": 0,
+      "close_hour": 17,
+      "close_minutes": 0,
+      "op
+… truncated
+```
+
+## Create an API channel inbox
+
+`POST /api/v1/accounts/{account_id}/inboxes`
+
+Requires the `inboxes:write` scope.
+
+<Note>
+  The channel for anything with no connector of its own. Fovun posts each message to `webhook_url` and you send replies back through the messages endpoint, so it is the route for an in-house app or a service nobody has built an integration for.
+</Note>
+
+```bash cURL
+curl -X POST "https://app.fovun.com/api/v1/accounts/1/inboxes" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "name": "Docs API channel example",
+  "channel": {
+    "type": "api",
+    "webhook_url": "https://example.com/webhook"
+  }
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "id": 53,
+  "avatar_url": "",
+  "channel_id": 19,
+  "name": "Docs API channel example",
+  "channel_type": "Channel::Api",
+  "contact_link": null,
+  "greeting_enabled": false,
+  "greeting_message": null,
+  "working_hours_enabled": false,
+  "enable_email_collect": true,
+  "csat_survey_enabled": false,
+  "csat_config": {},
+  "enable_auto_assignment": true,
+  "auto_assignment_config": {},
+  "out_of_office_message": null,
+  "working_hours": [
+    {
+      "day_of_week": 0,
+      "closed_all_day": true,
+      "open_hour": null,
+      "open_minutes": null,
+      "close_hour": null,
+      "close_minutes": null,
+      "open_all_day": false
+    },
+    {
+      "day_of_week": 1,
+      "closed_all_day": false,
+      "open_hour": 9,
+      "open_minutes": 0,
+      "close_hour": 17,
+      "close_minutes": 0,
+      "open_all_day": false
+    },
+    {
+      "day_of_week": 2,
+      "closed_all_day": false,
+      "open_hour": 9,
+      "open_minutes": 0,
+      "close_hour": 17,
+      "close_minutes": 0,
+      "open_all_day": false
+    },
+    {
+      "day_of_week": 3,
+      "closed_all_day": false,
+      "open_hour": 9,
+      "open_minutes": 0,
+      "close_hour": 17,
+      "close_minutes": 0,
+      "open_all_day": false
+    },
+    {
+      "day_of_week": 4,
+      "closed_all_day": false,
+      "open_hour": 9,
+      "open_minutes": 0,
+      "close_hour": 17,
+      "close_minutes": 0,
+      "open_al
+… truncated
+```
+
+## The four ways a channel gets connected
+
+Every channel ends up as an inbox, but they do not arrive the same way, and
+which route a channel takes is the first thing worth knowing about it.
+
+| Route | Channels |
+| --- | --- |
+| `POST /inboxes` with a channel type | Web widget, API, Email, Line, Telegram, WhatsApp, SMS, YouTube, Twitter |
+| A channel endpoint of its own | Twilio, Africa's Talking |
+| Consent in the browser, then a call that finishes it | Facebook, Instagram, WhatsApp Embedded Signup |
+| Consent in the browser, which creates the inbox itself | LinkedIn, Threads, TikTok |
+
+Only the first two can be driven by an API client from start to finish. The two
+below them need a person at a browser, because the provider will not issue a
+token to anything else.
+
+## Creating a channel directly
+
+The two recorded above run against a live account, so they carry real requests
+and responses. The rest use the same endpoint with a different `channel`
+object, and what goes in it is set by the provider rather than by Fovun.
+
+**Email** needs the mailbox and both of its connections: `email`, then
+`imap_address`, `imap_port`, `imap_login`, `imap_password` and
+`imap_enable_ssl`, and the matching `smtp_` fields.
+
+**Line** needs `line_channel_id`, `line_channel_secret` and
+`line_channel_token`, all three from the Line developer console.
+
+**Telegram** needs only `bot_token`, which is checked against Telegram before
+the inbox saves, so a bad token fails the create rather than leaving a broken
+inbox behind.
+
+**WhatsApp** needs `phone_number` and a `provider`, either `default` or
+`whatsapp_cloud`. Cloud credentials go in `provider_config`, and Fovun fills in
+a `webhook_verify_token` for you if you leave it out.
+
+**SMS** needs `phone_number` and its `provider_config`.
+
+**YouTube** needs `youtube_channel_id`. In practice the tokens come from the
+consent flow, so creating one by hand is the exception rather than the rule.
+
+**Twitter** takes `twitter_api_key`, `twitter_api_secret`,
+`twitter_access_token` and `twitter_access_token_secret`.
+
+<Note>
+  These credentials are checked against the provider before the inbox is saved,
+  so a wrong one is reported at create time rather than producing an inbox that
+  quietly never receives anything.
+</Note>
+
+## Channels that need a browser
+
+A provider will not hand a token to a server-to-server call, so these channels
+start with a person approving access, and then end in one of two different
+places.
+
+**Facebook, Instagram and WhatsApp Embedded Signup finish with a call you can
+make.** The browser returns a short-lived code and you exchange it:
+
+| Channel | What finishes it |
+| --- | --- |
+| Facebook | `POST /callbacks/register_facebook_page` |
+| Instagram | `POST /callbacks/register_instagram_from_facebook_page` |
+| WhatsApp Embedded Signup | `POST /whatsapp/authorizations` with `code`, `business_id`, `waba_id` and `phone_number_id` |
+
+**LinkedIn, Threads and TikTok do not.** Their callback creates the inbox
+itself as the browser returns, so there is no second call and nothing for an
+API client to do. LinkedIn and Threads can still be started from your own app
+with the [Connect SDK](/sdk/channels), which opens the consent screen in a
+popup and hands the new inbox back when it closes. TikTok has no handoff yet,
+so connect it from the dashboard.
+
+<Warning>
+  None of these can be connected from a script, a server job or a CLI. The
+  consent step is a real browser visit by a real person, and no API token
+  substitutes for it. If you are building against Fovun, treat connecting an
+  OAuth channel as something your own interface hands off to a browser window.
+</Warning>
+
+Google and Microsoft are a different thing again. Their callbacks authorise a
+mailbox you have already added rather than creating a channel, so they belong
+to the email inbox above rather than to this list.
+

@@ -1,0 +1,418 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "name": "Fovun",
+  "description": "Build on Fovun: a REST API over conversations, contacts, help center and AI agents.",
+  "colors": {
+    "primary": "#e53895",
+    "light": "#ef5aa8",
+    "dark": "#b81f74"
+  },
+  "logo": {
+    "light": "/logo/light.svg",
+    "dark": "/logo/dark.svg"
+  },
+  "favicon": "/favicon.svg",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Developer Guide",
+        "groups": [
+          {
+            "group": "Get started",
+            "icon": "rocket",
+            "pages": [
+              "index",
+              "authentication",
+              "scopes",
+              "errors"
+            ]
+          },
+          {
+            "group": "Guides",
+            "icon": "book-open",
+            "pages": [
+              "message-types",
+              "post-payloads"
+            ]
+          },
+          {
+            "group": "Endpoints by area",
+            "icon": "code",
+            "pages": [
+              "api/conversations",
+              "api/channels",
+              "api/team",
+              "api/productivity",
+              "api/knowledge",
+              "api/engagement",
+              "api/platform",
+              "api/ai",
+              "api/publishing"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Conversations",
+            "openapi": "openapi.json",
+            "pages": [
+              "GET /api/v1/accounts/{account_id}/inboxes",
+              "GET /api/v1/accounts/{account_id}/inboxes/{inbox_id}",
+              "PATCH /api/v1/accounts/{account_id}/inboxes/{inbox_id}",
+              "POST /api/v1/accounts/{account_id}/contacts",
+              "GET /api/v1/accounts/{account_id}/contacts",
+              "GET /api/v1/accounts/{account_id}/contacts/{contact_id}",
+              "PUT /api/v1/accounts/{account_id}/contacts/{contact_id}",
+              "DELETE /api/v1/accounts/{account_id}/contacts/{contact_id}",
+              "GET /api/v1/accounts/{account_id}/contacts/search",
+              "GET /api/v1/accounts/{account_id}/contacts/{contact_id}/conversations",
+              "POST /api/v1/accounts/{account_id}/conversations",
+              "GET /api/v1/accounts/{account_id}/conversations",
+              "GET /api/v1/accounts/{account_id}/conversations/meta",
+              "GET /api/v1/accounts/{account_id}/conversations/{conversation_id}",
+              "POST /api/v1/accounts/{account_id}/conversations/{conversation_id}/toggle_status",
+              "POST /api/v1/accounts/{account_id}/conversations/{conversation_id}/toggle_priority",
+              "POST /api/v1/accounts/{account_id}/conversations/{conversation_id}/messages",
+              "GET /api/v1/accounts/{account_id}/conversations/{conversation_id}/messages",
+              "DELETE /api/v1/accounts/{account_id}/conversations/{conversation_id}/messages/{message_id}"
+            ]
+          },
+          {
+            "group": "Channels",
+            "pages": [
+              "api-reference/channels/web-widget",
+              "api-reference/channels/api",
+              "api-reference/channels/email",
+              "api-reference/channels/line",
+              "api-reference/channels/telegram",
+              "api-reference/channels/whatsapp-cloud",
+              "api-reference/channels/sms",
+              "api-reference/channels/twitter"
+            ]
+          },
+          {
+            "group": "Team",
+            "openapi": "openapi.json",
+            "pages": [
+              "GET /api/v1/accounts/{account_id}/agents",
+              "GET /api/v1/accounts/{account_id}/custom_roles",
+              "POST /api/v1/accounts/{account_id}/teams",
+              "GET /api/v1/accounts/{account_id}/teams",
+              "GET /api/v1/accounts/{account_id}/teams/{team_id}",
+              "PATCH /api/v1/accounts/{account_id}/teams/{team_id}",
+              "DELETE /api/v1/accounts/{account_id}/teams/{team_id}",
+              "GET /api/v1/accounts/{account_id}/teams/{team_id}/team_members",
+              "POST /api/v1/accounts/{account_id}/teams/{team_id}/team_members",
+              "POST /api/v1/accounts/{account_id}/assignment_policies",
+              "GET /api/v1/accounts/{account_id}/assignment_policies",
+              "GET /api/v1/accounts/{account_id}/assignment_policies/{assignment_policy_id}",
+              "PATCH /api/v1/accounts/{account_id}/assignment_policies/{assignment_policy_id}",
+              "DELETE /api/v1/accounts/{account_id}/assignment_policies/{assignment_policy_id}",
+              "GET /api/v1/accounts/{account_id}/assignment_policies/{assignment_policy_id}/inboxes"
+            ]
+          },
+          {
+            "group": "Productivity",
+            "openapi": "openapi.json",
+            "pages": [
+              "POST /api/v1/accounts/{account_id}/labels",
+              "GET /api/v1/accounts/{account_id}/labels",
+              "GET /api/v1/accounts/{account_id}/labels/{label_id}",
+              "PATCH /api/v1/accounts/{account_id}/labels/{label_id}",
+              "DELETE /api/v1/accounts/{account_id}/labels/{label_id}",
+              "POST /api/v1/accounts/{account_id}/canned_responses",
+              "GET /api/v1/accounts/{account_id}/canned_responses",
+              "PATCH /api/v1/accounts/{account_id}/canned_responses/{canned_response_id}",
+              "DELETE /api/v1/accounts/{account_id}/canned_responses/{canned_response_id}",
+              "POST /api/v1/accounts/{account_id}/macros",
+              "GET /api/v1/accounts/{account_id}/macros",
+              "GET /api/v1/accounts/{account_id}/macros/{macro_id}",
+              "PATCH /api/v1/accounts/{account_id}/macros/{macro_id}",
+              "DELETE /api/v1/accounts/{account_id}/macros/{macro_id}",
+              "POST /api/v1/accounts/{account_id}/automation_rules",
+              "GET /api/v1/accounts/{account_id}/automation_rules",
+              "GET /api/v1/accounts/{account_id}/automation_rules/{automation_rule_id}",
+              "DELETE /api/v1/accounts/{account_id}/automation_rules/{automation_rule_id}",
+              "POST /api/v1/accounts/{account_id}/automation_rules/{automation_rule_id}/clone",
+              "POST /api/v1/accounts/{account_id}/custom_attribute_definitions",
+              "GET /api/v1/accounts/{account_id}/custom_attribute_definitions",
+              "GET /api/v1/accounts/{account_id}/custom_attribute_definitions/{custom_attribute_id}",
+              "DELETE /api/v1/accounts/{account_id}/custom_attribute_definitions/{custom_attribute_id}",
+              "DELETE /api/v1/accounts/{account_id}/automation_rules/{cloned_rule_id}"
+            ]
+          },
+          {
+            "group": "Help center",
+            "openapi": "openapi.json",
+            "pages": [
+              "POST /api/v1/accounts/{account_id}/portals",
+              "GET /api/v1/accounts/{account_id}/portals",
+              "GET /api/v1/accounts/{account_id}/portals/{portal_slug}",
+              "PATCH /api/v1/accounts/{account_id}/portals/{portal_slug}",
+              "DELETE /api/v1/accounts/{account_id}/portals/{portal_slug}",
+              "POST /api/v1/accounts/{account_id}/portals/{portal_slug}/categories",
+              "GET /api/v1/accounts/{account_id}/portals/{portal_slug}/categories",
+              "GET /api/v1/accounts/{account_id}/portals/{portal_slug}/categories/{category_id}",
+              "PATCH /api/v1/accounts/{account_id}/portals/{portal_slug}/categories/{category_id}",
+              "DELETE /api/v1/accounts/{account_id}/portals/{portal_slug}/categories/{category_id}",
+              "POST /api/v1/accounts/{account_id}/portals/{portal_slug}/articles",
+              "GET /api/v1/accounts/{account_id}/portals/{portal_slug}/articles",
+              "GET /api/v1/accounts/{account_id}/portals/{portal_slug}/articles/{article_id}",
+              "PUT /api/v1/accounts/{account_id}/portals/{portal_slug}/articles/{article_id}",
+              "DELETE /api/v1/accounts/{account_id}/portals/{portal_slug}/articles/{article_id}"
+            ]
+          },
+          {
+            "group": "Campaigns",
+            "openapi": "openapi.json",
+            "pages": [
+              "DELETE /api/v1/accounts/{account_id}/inboxes/{inbox_id}",
+              "POST /api/v1/accounts/{account_id}/campaigns",
+              "GET /api/v1/accounts/{account_id}/campaigns",
+              "GET /api/v1/accounts/{account_id}/campaigns/{campaign_id}",
+              "PATCH /api/v1/accounts/{account_id}/campaigns/{campaign_id}",
+              "DELETE /api/v1/accounts/{account_id}/campaigns/{campaign_id}",
+              "POST /api/v1/accounts/{account_id}/sla_policies",
+              "GET /api/v1/accounts/{account_id}/sla_policies",
+              "GET /api/v1/accounts/{account_id}/sla_policies/{sla_policy_id}",
+              "PATCH /api/v1/accounts/{account_id}/sla_policies/{sla_policy_id}",
+              "DELETE /api/v1/accounts/{account_id}/sla_policies/{sla_policy_id}"
+            ]
+          },
+          {
+            "group": "Platform",
+            "openapi": "openapi.json",
+            "pages": [
+              "GET /api/v1/accounts/{account_id}",
+              "POST /api/v1/accounts/{account_id}/webhooks",
+              "GET /api/v1/accounts/{account_id}/webhooks",
+              "PATCH /api/v1/accounts/{account_id}/webhooks/{webhook_id}",
+              "DELETE /api/v1/accounts/{account_id}/webhooks/{webhook_id}",
+              "POST /api/v1/accounts/{account_id}/dashboard_apps",
+              "GET /api/v1/accounts/{account_id}/dashboard_apps",
+              "GET /api/v1/accounts/{account_id}/dashboard_apps/{dashboard_app_id}",
+              "PATCH /api/v1/accounts/{account_id}/dashboard_apps/{dashboard_app_id}",
+              "DELETE /api/v1/accounts/{account_id}/dashboard_apps/{dashboard_app_id}",
+              "POST /api/v1/accounts/{account_id}/custom_filters",
+              "GET /api/v1/accounts/{account_id}/custom_filters",
+              "GET /api/v1/accounts/{account_id}/custom_filters/{custom_filter_id}",
+              "DELETE /api/v1/accounts/{account_id}/custom_filters/{custom_filter_id}",
+              "POST /api/v1/accounts/{account_id}/agent_bots",
+              "GET /api/v1/accounts/{account_id}/agent_bots",
+              "GET /api/v1/accounts/{account_id}/agent_bots/{agent_bot_id}",
+              "DELETE /api/v1/accounts/{account_id}/agent_bots/{agent_bot_id}",
+              "GET /api/v1/accounts/{account_id}/audit_logs",
+              "GET /api/v1/accounts/{account_id}/notifications",
+              "GET /api/v1/accounts/{account_id}/notifications/unread_count",
+              "GET /api/v1/accounts/{account_id}/integrations/apps",
+              "GET /api/v1/accounts/{account_id}/search",
+              "GET /api/v1/accounts/{account_id}/search/contacts",
+              "GET /api/v1/accounts/{account_id}/search/conversations",
+              "GET /api/v1/accounts/{account_id}/search/messages",
+              "GET /api/v2/accounts/{account_id}/reports/summary",
+              "GET /api/v2/accounts/{account_id}/reports/conversations",
+              "GET /api/v2/accounts/{account_id}/reports/agents"
+            ]
+          },
+          {
+            "group": "AI",
+            "openapi": "openapi.json",
+            "pages": [
+              "POST /api/v1/accounts/{account_id}/captain/assistants",
+              "GET /api/v1/accounts/{account_id}/captain/assistants",
+              "GET /api/v1/accounts/{account_id}/captain/assistants/{assistant_id}",
+              "PATCH /api/v1/accounts/{account_id}/captain/assistants/{assistant_id}",
+              "DELETE /api/v1/accounts/{account_id}/captain/assistants/{assistant_id}",
+              "GET /api/v1/accounts/{account_id}/captain/assistants/tools",
+              "GET /api/v1/accounts/{account_id}/gradium/voices",
+              "GET /api/v1/accounts/{account_id}/gradium/voices/facets",
+              "GET /api/v1/accounts/{account_id}/gradium/voices/{voice_uid}",
+              "GET /api/v1/accounts/{account_id}/gradium/voices/{voice_uid}/preview",
+              "POST /api/v1/accounts/{account_id}/captain/assistants/{assistant_id}/inboxes",
+              "GET /api/v1/accounts/{account_id}/captain/assistants/{assistant_id}/inboxes",
+              "DELETE /api/v1/accounts/{account_id}/captain/assistants/{assistant_id}/inboxes/{inbox_id}",
+              "POST /api/v1/accounts/{account_id}/captain/assistants/{assistant_id}/scenarios",
+              "GET /api/v1/accounts/{account_id}/captain/assistants/{assistant_id}/scenarios",
+              "GET /api/v1/accounts/{account_id}/captain/assistants/{assistant_id}/scenarios/{scenario_id}",
+              "PATCH /api/v1/accounts/{account_id}/captain/assistants/{assistant_id}/scenarios/{scenario_id}",
+              "DELETE /api/v1/accounts/{account_id}/captain/assistants/{assistant_id}/scenarios/{scenario_id}",
+              "POST /api/v1/accounts/{account_id}/captain/assistant_responses",
+              "GET /api/v1/accounts/{account_id}/captain/assistant_responses",
+              "GET /api/v1/accounts/{account_id}/captain/assistant_responses/{response_id}",
+              "PATCH /api/v1/accounts/{account_id}/captain/assistant_responses/{response_id}",
+              "DELETE /api/v1/accounts/{account_id}/captain/assistant_responses/{response_id}",
+              "POST /api/v1/accounts/{account_id}/captain/bulk_actions",
+              "POST /api/v1/accounts/{account_id}/captain/documents",
+              "GET /api/v1/accounts/{account_id}/captain/documents",
+              "GET /api/v1/accounts/{account_id}/captain/documents/{document_id}",
+              "DELETE /api/v1/accounts/{account_id}/captain/documents/{document_id}",
+              "POST /api/v1/accounts/{account_id}/captain/api_tools",
+              "GET /api/v1/accounts/{account_id}/captain/api_tools",
+              "GET /api/v1/accounts/{account_id}/captain/api_tools/{api_tool_id}",
+              "PATCH /api/v1/accounts/{account_id}/captain/api_tools/{api_tool_id}",
+              "DELETE /api/v1/accounts/{account_id}/captain/api_tools/{api_tool_id}",
+              "POST /api/v1/accounts/{account_id}/captain/api_tools/test",
+              "POST /api/v1/accounts/{account_id}/captain/mcp_servers/test_connection",
+              "POST /api/v1/accounts/{account_id}/captain/mcp_servers",
+              "GET /api/v1/accounts/{account_id}/captain/mcp_servers",
+              "GET /api/v1/accounts/{account_id}/captain/mcp_servers/{mcp_server_id}",
+              "PATCH /api/v1/accounts/{account_id}/captain/mcp_servers/{mcp_server_id}",
+              "DELETE /api/v1/accounts/{account_id}/captain/mcp_servers/{mcp_server_id}",
+              "POST /api/v1/accounts/{account_id}/captain/mcp_servers/{mcp_server_id}/authorize_url",
+              "GET /api/v1/accounts/{account_id}/captain/mcp_servers/{mcp_server_id}/resources",
+              "DELETE /api/v1/accounts/{account_id}/captain/mcp_servers/{mcp_server_id}/deauthorize",
+              "POST /api/v1/accounts/{account_id}/captain/assistants/{assistant_id}/playground",
+              "GET /api/v1/accounts/{account_id}/voice_agents",
+              "GET /api/v1/accounts/{account_id}/flows",
+              "GET /api/v1/accounts/{account_id}/captain/assistants/{assistant_id}/playground_sessions",
+              "GET /api/v1/accounts/{account_id}/captain/assistants/{assistant_id}/playground_sessions/{playground_session_id}",
+              "PATCH /api/v1/accounts/{account_id}/captain/assistants/{assistant_id}/playground_sessions/{playground_session_id}",
+              "DELETE /api/v1/accounts/{account_id}/captain/assistants/{assistant_id}/playground_sessions/{playground_session_id}",
+              "GET /api/v1/accounts/{account_id}/captain/mcp_servers/{mcp_server_id}/tools",
+              "POST /api/v1/accounts/{account_id}/captain/mcp_servers/{mcp_server_id}/test_tool",
+              "POST /api/v1/accounts/{account_id}/captain/copilot_threads",
+              "GET /api/v1/accounts/{account_id}/captain/copilot_threads",
+              "GET /api/v1/accounts/{account_id}/captain/copilot_threads/{copilot_thread_id}/copilot_messages",
+              "POST /api/v1/accounts/{account_id}/captain/copilot_threads/{copilot_thread_id}/copilot_messages",
+              "POST /api/v1/accounts/{account_id}/captain/copilot_threads/{copilot_thread_id}/interrupt",
+              "POST /api/v1/accounts/{account_id}/captain/direct_uploads"
+            ]
+          },
+          {
+            "group": "Publishing",
+            "openapi": "openapi.json",
+            "pages": [
+              "GET /api/v1/accounts/{account_id}/posting/integrations",
+              "GET /api/v1/accounts/{account_id}/posting/integrations/is_connected",
+              "GET /api/v1/accounts/{account_id}/posting/posts",
+              "GET /api/v1/accounts/{account_id}/posting/posts/find_slot/{integration_id}",
+              "GET /api/v1/accounts/{account_id}/posting/posts/{post_id}",
+              "GET /api/v1/accounts/{account_id}/posting/posts/missing_content",
+              "GET /api/v1/accounts/{account_id}/posting/posts/{post_id}/statistics",
+              "PUT /api/v1/accounts/{account_id}/posting/posts/{post_id}/date",
+              "PUT /api/v1/accounts/{account_id}/posting/posts/{post_id}/status",
+              "PUT /api/v1/accounts/{account_id}/posting/posts/{post_id}/settings",
+              "PUT /api/v1/accounts/{account_id}/posting/posts/{post_id}/attachments",
+              "PUT /api/v1/accounts/{account_id}/posting/posts/{post_id}/release_id",
+              "GET /api/v1/accounts/{account_id}/posting/analytics/{integration_id}",
+              "GET /api/v1/accounts/{account_id}/posting/notifications",
+              "GET /api/v1/accounts/{account_id}/posting/media"
+            ]
+          },
+          {
+            "group": "Widget",
+            "openapi": "openapi-widget.yaml",
+            "pages": [
+              "POST /api/v1/widget/config",
+              "GET /api/v1/widget/contact",
+              "PATCH /api/v1/widget/contact",
+              "PATCH /api/v1/widget/contact/set_user",
+              "POST /api/v1/widget/contact/destroy_custom_attributes",
+              "GET /api/v1/widget/conversations",
+              "POST /api/v1/widget/conversations",
+              "GET /api/v1/widget/conversations/toggle_status",
+              "POST /api/v1/widget/conversations/update_last_seen",
+              "POST /api/v1/widget/conversations/toggle_typing",
+              "POST /api/v1/widget/conversations/transcript",
+              "POST /api/v1/widget/conversations/set_custom_attributes",
+              "POST /api/v1/widget/conversations/destroy_custom_attributes",
+              "GET /api/v1/widget/messages",
+              "POST /api/v1/widget/messages",
+              "PATCH /api/v1/widget/messages/{id}",
+              "GET /api/v1/widget/campaigns",
+              "POST /api/v1/widget/events",
+              "GET /api/v1/widget/inbox_members",
+              "POST /api/v1/widget/labels",
+              "DELETE /api/v1/widget/labels/{id}",
+              "GET /api/v1/widget/voice_agents/status",
+              "POST /api/v1/widget/voice_agents/start_call",
+              "POST /api/v1/widget/voice_agents/call_ended",
+              "POST /api/v1/widget/integrations/live_kit/add_participant_to_meeting",
+              "POST /api/v1/widget/integrations/dyte/add_participant_to_meeting",
+              "POST /api/v1/widget/direct_uploads"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "SDKs",
+        "groups": [
+          {
+            "group": "SDKs",
+            "pages": [
+              "sdk/index",
+              "sdk/connect",
+              "sdk/widget",
+              "sdk/native",
+              "sdk/desktop",
+              "sdk/channels",
+              "sdk/server"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "MCP",
+        "groups": [
+          {
+            "group": "MCP",
+            "pages": [
+              "mcp/index",
+              "mcp/chatgpt",
+              "mcp/codex",
+              "mcp/claude-web",
+              "mcp/claude-code",
+              "mcp/cursor",
+              "mcp/gemini",
+              "mcp/gemini-cli",
+              "mcp/grok",
+              "mcp/lovable",
+              "mcp/manus",
+              "mcp/superhuman"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Changelog",
+        "groups": [
+          {
+            "group": "Changelog",
+            "pages": [
+              "changelog/index"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "api": {
+    "playground": {
+      "display": "interactive",
+      "proxy": false
+    },
+    "examples": {
+      "languages": [
+        "bash",
+        "javascript",
+        "python",
+        "ruby",
+        "go"
+      ]
+    },
+    "mdx": {
+      "server": [
+        "https://app.fovun.com",
+        "http://localhost:3500"
+      ],
+      "auth": {
+        "method": "key",
+        "name": "api_access_token"
+      }
+    }
+  }
+}

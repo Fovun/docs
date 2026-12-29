@@ -1,0 +1,281 @@
+---
+title: "Connect a channel"
+description: "Let someone add an Instagram, Threads, YouTube, LinkedIn, Facebook, WhatsApp or Gmail inbox to Fovun without leaving your app."
+icon: "link"
+keywords: ["channel", "connect", "oauth", "instagram", "threads", "youtube", "linkedin", "facebook", "whatsapp", "gmail"]
+---
+
+A channel connect takes somebody from your app into Fovun, through the
+provider's own consent screen, and back to you with a new inbox. You never
+handle the provider's tokens and you never register anything with Meta or
+Google. Fovun already has those registrations, so the flow runs on its origin
+rather than yours.
+
+This builds on the [Connect SDK](/sdk/connect). A channel connect needs an
+access token for the person doing it, so sign them in first.
+
+<Note>
+  A runnable version lives in `examples/connect` in the Fovun repository. One
+  command serves the whole flow, with a button per channel type.
+</Note>
+
+## How it works
+
+There are three parts, and the split matters.
+
+<Steps>
+  <Step title="Your server asks for a ticket">
+    Your server calls Fovun with the channel type and where to return. It gets
+    back a one-time URL. This happens on your server because it needs the access
+    token, which does not belong in a page.
+  </Step>
+
+  <Step title="The browser opens that URL in a popup">
+    The popup lands on Fovun, which signs the person in for that window and
+    sends them to the provider. The provider validates against origins
+    registered to Fovun, which is why the popup cannot start on your own origin.
+  </Step>
+
+  <Step title="Fovun reports the new inbox back">
+    When the connect finishes, the popup posts the account and inbox back to the
+    window that opened it, and closes.
+  </Step>
+</Steps>
+
+## Supported channels
+
+| Channel type | What the person sees |
+| --- | --- |
+| `instagram` | Instagram's consent screen |
+| `threads` | Threads' consent screen |
+| `youtube` | Google's consent screen |
+| `linkedin_personal` | LinkedIn's consent screen, for their own profile |
+| `linkedin_page` | LinkedIn's consent screen, for a company page |
+| `gmail` | Google's consent screen, creating an email inbox over IMAP |
+| `facebook` | Fovun's setup screen, then Meta's own dialog |
+| `whatsapp` | Fovun's setup screen, then Meta's embedded signup |
+
+Facebook and WhatsApp differ because Meta runs them through its JavaScript SDK
+in the page rather than as a redirect, so there is no provider URL to send
+anybody to. A connect for those lands on Fovun's own setup screen, signed in,
+and that screen does the work. It still reports back the same way, so your code
+does not change.
+
+<Warning>
+  Facebook and WhatsApp need one click inside the popup. Meta's SDK opens its
+  own window, and browsers refuse to open one without a click behind it. This is
+  the browser's rule, not something Fovun can skip.
+</Warning>
+
+## Ask for a ticket
+
+```bash
+curl -X POST "https://app.fovun.com/api/v1/accounts/28/channel_connects" \
+  -H "Authorization: Bearer ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "channel_type": "instagram",
+    "return_to": "https://yourapp.com/channels"
+  }'
+```
+
+```json
+{
+  "url": "https://app.fovun.com/channels/connect/9f3a...",
+  "expires_in": 600
+}
+```
+
+<ParamField body="channel_type" type="string" required>
+  One of the channel types above. Ignored when `inbox_id` is given, because a
+  reconnect takes its channel from the inbox.
+</ParamField>
+
+<ParamField body="return_to" type="string" required>
+  Where the person goes after the connect. Must be inside your app's allowed
+  return targets, set in **Settings > Developers**.
+</ParamField>
+
+<ParamField body="inbox_id" type="integer">
+  Reconnect an existing inbox instead of creating one. Looked up through the
+  account, so an inbox belonging to somebody else cannot be reconnected.
+</ParamField>
+
+<ParamField body="client_id" type="string">
+  Only needed when you called with a personal access token, which belongs to no
+  app. A token issued through OAuth already identifies its app.
+</ParamField>
+
+The ticket is single use and lasts ten minutes. Mint it when the person is
+about to connect, not in advance.
+
+## Open it from the browser
+
+<CodeGroup>
+
+```js Vanilla JS
+const connectChannel = async channelType => {
+  const ticket = await fetch('/api/channel-connect', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ channelType }),
+  }).then(r => r.json());
+
+  if (ticket.error) throw new Error(ticket.error);
+
+  const fovun = window.fovunConnect.create({
+    clientId: 'YOUR_CLIENT_ID',
+    baseUrl: 'https://app.fovun.com',
+    redirectUri: 'https://yourapp.com/callback.html',
+  });
+
+  return fovun.connectChannel({ url: ticket.url });
+};
+
+button.addEventListener('click', async () => {
+  const { accountId, inboxId, inboxName } = await connectChannel('instagram');
+  console.log(`Connected ${inboxName} as inbox ${inboxId} on account ${accountId}`);
+});
+```
+
+```vue Vue
+<script setup>
+import { ref } from 'vue';
+
+const status = ref('');
+
+const connect = async channelType => {
+  const ticket = await fetch('/api/channel-connect', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ channelType }),
+  }).then(r => r.json());
+
+  const { inboxName, inboxId } = await fovun.connectChannel({ url: ticket.url });
+  status.value = `Connected ${inboxName} as inbox ${inboxId}`;
+};
+</script>
+
+<template>
+  <button @click="connect('instagram')">Connect Instagram</button>
+  <p>{{ status }}</p>
+</template>
+```
+
+```jsx React
+const [status, setStatus] = useState('');
+
+const connect = async channelType => {
+  const ticket = await fetch('/api/channel-connect', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ channelType }),
+  }).then(r => r.json());
+
+  const { inboxName, inboxId } = await fovun.connectChannel({ url: ticket.url });
+  setStatus(`Connected ${inboxName} as inbox ${inboxId}`);
+};
+
+return (
+  <>
+    <button onClick={() => connect('instagram')}>Connect Instagram</button>
+    <p>{status}</p>
+  </>
+);
+```
+
+```tsx Next.js
+'use client';
+
+export function ConnectChannel({ channelType }: { channelType: string }) {
+  const connect = async () => {
+    // A route handler, so the access token stays on the server.
+    const ticket = await fetch('/api/channel-connect', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ channelType }),
+    }).then(r => r.json());
+
+    return fovun.connectChannel({ url: ticket.url });
+  };
+
+  return <button onClick={connect}>Connect {channelType}</button>;
+}
+```
+
+</CodeGroup>
+
+Call it from the click itself. A browser only allows a popup while it is still
+handling the click that asked for one.
+
+## Choosing the account
+
+A token can cover more than one Fovun account. Pass the account your person
+picked, and check it against the token on your server rather than taking the
+page's word for it.
+
+```js
+const me = await fetch(`${BASE_URL}/api/v1/me`, {
+  headers: { Authorization: `Bearer ${token}` },
+}).then(r => r.json());
+
+const granted = (me.accounts || []).map(a => a.id);
+if (chosen && !granted.includes(chosen)) {
+  return { error: `this connection does not cover account ${chosen}` };
+}
+```
+
+With one account there is nothing to choose, so show a picker only when the
+token covers two or more. A dropdown with one option reads like a decision
+somebody has to make.
+
+## What you get back
+
+```js
+{
+  accountId: 28,
+  inboxId: 66,
+  inboxName: 'Gthu91887'
+}
+```
+
+The inbox exists and is live from that moment, but it has no agents on it yet.
+Nobody sees its conversations until somebody is assigned, which is why a fresh
+connect returns the person to Fovun's agents step rather than straight to you.
+
+## Handling the ways it ends
+
+`connectChannel` rejects rather than resolving with an error object.
+
+| Message | What happened |
+| --- | --- |
+| `closed` | The person closed the popup without finishing |
+| `access_denied` | The person refused at the provider |
+| `Inbox limit reached` | The account has no inbox allowance left |
+| `popup blocked` | The browser refused the window, usually because the call did not come from a click |
+
+```js
+try {
+  const result = await fovun.connectChannel({ url: ticket.url });
+} catch (error) {
+  if (error.message === 'closed') return;
+  showError(error.message);
+}
+```
+
+<Note>
+  A channel already connected elsewhere reports the inbox that exists rather
+  than failing. Reconnecting refreshes its tokens and returns the same inbox id,
+  so a repeat connect is safe to retry.
+</Note>
+
+## Reference
+
+### connectChannel({ url })
+
+Opens the ticket URL in a popup and resolves with `{ accountId, inboxId,
+inboxName }`. The URL comes from the ticket endpoint and may be used once.
+
+The origin it trusts for the reply is taken from the ticket URL, not from
+`baseUrl`. Fovun's API and its browser-facing pages can sit on different hosts,
+and when they do, a check against `baseUrl` never matches the page that replies.

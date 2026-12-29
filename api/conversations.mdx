@@ -1,0 +1,1004 @@
+---
+title: "Conversations"
+description: "Inboxes, contacts, conversations and messages: the path every integration walks first."
+---
+
+Replace `{account_id}` with your account id, and send your key in the `api_access_token` header.
+
+## List inboxes
+
+`GET /api/v1/accounts/{account_id}/inboxes`
+
+Requires the `inboxes:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/inboxes" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "payload": [
+    {
+      "id": 42,
+      "avatar_url": "",
+      "channel_id": 12,
+      "name": "API docs example",
+      "channel_type": "Channel::Api",
+      "contact_link": null,
+      "greeting_enabled": false,
+      "greeting_message": null,
+      "working_hours_enabled": false,
+      "enable_email_collect": true,
+      "csat_survey_enabled": false,
+      "csat_config": {},
+      "enable_auto_assignment": true,
+      "auto_assignment_config": {},
+      "out_of_office_message": null,
+      "working_hours": [
+        {
+          "day_of_week": 0,
+          "closed_all_day": true,
+          "open_hour": null,
+          "open_minutes": null,
+          "close_hour": null,
+          "close_minutes": null,
+          "open_all_day": false
+        },
+        {
+          "day_of_week": 1,
+          "closed_all_day": false,
+          "open_hour": 9,
+          "open_minutes": 0,
+          "close_hour": 17,
+          "close_minutes": 0,
+          "open_all_day": false
+        },
+        {
+          "day_of_week": 2,
+          "closed_all_day": false,
+          "open_hour": 9,
+          "open_minutes": 0,
+          "close_hour": 17,
+          "close_minutes": 0,
+          "open_all_day": false
+        },
+        {
+          "day_of_week": 3,
+          "closed_all_day": false,
+          "open_hour": 9,
+          "open_minutes": 0,
+          "close_hour": 17,
+          "close_minutes
+… truncated
+```
+
+## Show an inbox
+
+`GET /api/v1/accounts/{account_id}/inboxes/{inbox_id}`
+
+Requires the `inboxes:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/inboxes/{inbox_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "id": 42,
+  "avatar_url": "",
+  "channel_id": 12,
+  "name": "API docs example",
+  "channel_type": "Channel::Api",
+  "contact_link": null,
+  "greeting_enabled": false,
+  "greeting_message": null,
+  "working_hours_enabled": false,
+  "enable_email_collect": true,
+  "csat_survey_enabled": false,
+  "csat_config": {},
+  "enable_auto_assignment": true,
+  "auto_assignment_config": {},
+  "out_of_office_message": null,
+  "working_hours": [
+    {
+      "day_of_week": 0,
+      "closed_all_day": true,
+      "open_hour": null,
+      "open_minutes": null,
+      "close_hour": null,
+      "close_minutes": null,
+      "open_all_day": false
+    },
+    {
+      "day_of_week": 1,
+      "closed_all_day": false,
+      "open_hour": 9,
+      "open_minutes": 0,
+      "close_hour": 17,
+      "close_minutes": 0,
+      "open_all_day": false
+    },
+    {
+      "day_of_week": 2,
+      "closed_all_day": false,
+      "open_hour": 9,
+      "open_minutes": 0,
+      "close_hour": 17,
+      "close_minutes": 0,
+      "open_all_day": false
+    },
+    {
+      "day_of_week": 3,
+      "closed_all_day": false,
+      "open_hour": 9,
+      "open_minutes": 0,
+      "close_hour": 17,
+      "close_minutes": 0,
+      "open_all_day": false
+    },
+    {
+      "day_of_week": 4,
+      "closed_all_day": false,
+      "open_hour": 9,
+      "open_minutes": 0,
+      "close_hour": 17,
+      "close_minutes": 0,
+      "open_all_day": 
+… truncated
+```
+
+## Update an inbox
+
+`PATCH /api/v1/accounts/{account_id}/inboxes/{inbox_id}`
+
+Requires the `inboxes:write` scope.
+
+```bash cURL
+curl -X PATCH "https://app.fovun.com/api/v1/accounts/1/inboxes/{inbox_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "name": "API docs example renamed"
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "id": 42,
+  "avatar_url": "",
+  "channel_id": 12,
+  "name": "API docs example renamed",
+  "channel_type": "Channel::Api",
+  "contact_link": null,
+  "greeting_enabled": false,
+  "greeting_message": null,
+  "working_hours_enabled": false,
+  "enable_email_collect": true,
+  "csat_survey_enabled": false,
+  "csat_config": {},
+  "enable_auto_assignment": true,
+  "auto_assignment_config": {},
+  "out_of_office_message": null,
+  "working_hours": [
+    {
+      "day_of_week": 0,
+      "closed_all_day": true,
+      "open_hour": null,
+      "open_minutes": null,
+      "close_hour": null,
+      "close_minutes": null,
+      "open_all_day": false
+    },
+    {
+      "day_of_week": 1,
+      "closed_all_day": false,
+      "open_hour": 9,
+      "open_minutes": 0,
+      "close_hour": 17,
+      "close_minutes": 0,
+      "open_all_day": false
+    },
+    {
+      "day_of_week": 2,
+      "closed_all_day": false,
+      "open_hour": 9,
+      "open_minutes": 0,
+      "close_hour": 17,
+      "close_minutes": 0,
+      "open_all_day": false
+    },
+    {
+      "day_of_week": 3,
+      "closed_all_day": false,
+      "open_hour": 9,
+      "open_minutes": 0,
+      "close_hour": 17,
+      "close_minutes": 0,
+      "open_all_day": false
+    },
+    {
+      "day_of_week": 4,
+      "closed_all_day": false,
+      "open_hour": 9,
+      "open_minutes": 0,
+      "close_hour": 17,
+      "close_minutes": 0,
+      "open_al
+… truncated
+```
+
+## Create a contact
+
+`POST /api/v1/accounts/{account_id}/contacts`
+
+Requires the `contacts:write` scope.
+
+```bash cURL
+curl -X POST "https://app.fovun.com/api/v1/accounts/1/contacts" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "name": "Docs Contact",
+  "email": "example@example.com",
+  "phone_number": null,
+  "identifier": "example"
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "payload": {
+    "contact": {
+      "additional_attributes": {},
+      "availability_status": "offline",
+      "email": "example@example.com",
+      "id": 160,
+      "name": "Docs Contact",
+      "phone_number": null,
+      "blocked": false,
+      "identifier": "example",
+      "thumbnail": "",
+      "custom_attributes": {},
+      "created_at": 1797958364,
+      "contact_inboxes": []
+    },
+    "contact_inbox": {
+      "inbox": null,
+      "source_id": null
+    }
+  }
+}
+```
+
+## List contacts
+
+`GET /api/v1/accounts/{account_id}/contacts`
+
+Requires the `contacts:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/contacts" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "meta": {
+    "count": 1,
+    "current_page": 1
+  },
+  "payload": [
+    {
+      "additional_attributes": {},
+      "availability_status": "offline",
+      "email": "example@example.com",
+      "id": 160,
+      "name": "Docs Contact",
+      "phone_number": null,
+      "blocked": false,
+      "identifier": "example",
+      "thumbnail": "",
+      "custom_attributes": {},
+      "created_at": 1797958364,
+      "contact_inboxes": []
+    }
+  ]
+}
+```
+
+## Show a contact
+
+`GET /api/v1/accounts/{account_id}/contacts/{contact_id}`
+
+Requires the `contacts:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/contacts/{contact_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "payload": {
+    "additional_attributes": {},
+    "availability_status": "offline",
+    "email": "example@example.com",
+    "id": 160,
+    "name": "Docs Contact",
+    "phone_number": null,
+    "blocked": false,
+    "identifier": "example",
+    "thumbnail": "",
+    "custom_attributes": {},
+    "created_at": 1797958364,
+    "contact_inboxes": []
+  }
+}
+```
+
+## Update a contact
+
+`PUT /api/v1/accounts/{account_id}/contacts/{contact_id}`
+
+Requires the `contacts:write` scope.
+
+```bash cURL
+curl -X PUT "https://app.fovun.com/api/v1/accounts/1/contacts/{contact_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "name": "Docs Contact renamed"
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "payload": {
+    "additional_attributes": {},
+    "availability_status": "offline",
+    "email": "example@example.com",
+    "id": 160,
+    "name": "Docs Contact renamed",
+    "phone_number": null,
+    "blocked": false,
+    "identifier": "example",
+    "thumbnail": "",
+    "custom_attributes": {},
+    "created_at": 1797958364,
+    "contact_inboxes": []
+  }
+}
+```
+
+## Search contacts
+
+`GET /api/v1/accounts/{account_id}/contacts/search?q=example`
+
+Requires the `contacts:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/contacts/search?q=example" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "meta": {
+    "count": 1,
+    "current_page": 1
+  },
+  "payload": [
+    {
+      "additional_attributes": {},
+      "availability_status": "offline",
+      "email": "example@example.com",
+      "id": 160,
+      "name": "Docs Contact renamed",
+      "phone_number": null,
+      "blocked": false,
+      "identifier": "example",
+      "thumbnail": "",
+      "custom_attributes": {},
+      "created_at": 1797958364,
+      "contact_inboxes": []
+    }
+  ]
+}
+```
+
+## A contact's conversations
+
+`GET /api/v1/accounts/{account_id}/contacts/{contact_id}/conversations`
+
+Requires the `contacts:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/contacts/{contact_id}/conversations" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "payload": []
+}
+```
+
+## Create a conversation
+
+`POST /api/v1/accounts/{account_id}/conversations`
+
+Requires the `conversations:write` scope.
+
+```bash cURL
+curl -X POST "https://app.fovun.com/api/v1/accounts/1/conversations" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "inbox_id": "42",
+  "contact_id": "160",
+  "message": {
+    "content": "Opened by the docs harness"
+  }
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "meta": {
+    "sender": {
+      "additional_attributes": {},
+      "availability_status": "offline",
+      "email": "example@example.com",
+      "id": 160,
+      "name": "Docs Contact renamed",
+      "phone_number": null,
+      "blocked": false,
+      "identifier": "example",
+      "thumbnail": "",
+      "custom_attributes": {},
+      "created_at": 1797958364
+    },
+    "channel": "Channel::Api",
+    "hmac_verified": false
+  },
+  "id": 4,
+  "messages": [
+    {
+      "id": 509,
+      "content": "Opened by the docs harness",
+      "account_id": 2,
+      "inbox_id": 42,
+      "conversation_id": 4,
+      "message_type": 1,
+      "created_at": 1797958364,
+      "updated_at": "2026-12-22T16:52:44.544Z",
+      "private": false,
+      "status": "sent",
+      "source_id": null,
+      "content_type": "text",
+      "content_attributes": {},
+      "sender_type": null,
+      "sender_id": null,
+      "external_source_ids": {},
+      "additional_attributes": {},
+      "processed_message_content": "Opened by the docs harness",
+      "sentiment": {},
+      "conversation": {
+        "assignee_id": null,
+        "unread_count": 0,
+        "last_activity_at": 1797958364,
+        "contact_inbox": {
+          "source_id": "9ec7b66d-6fe2-44a1-9c1e-4f0d01196bb6"
+        }
+      }
+    }
+  ],
+  "account_id": 2,
+  "uuid": "62bf902b-5e28-455c-9cc8-92b6b2b6de62",
+  "additional_attributes": {},
+  "agent
+… truncated
+```
+
+## List conversations
+
+`GET /api/v1/accounts/{account_id}/conversations`
+
+Requires the `conversations:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/conversations" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "data": {
+    "meta": {
+      "mine_count": 0,
+      "assigned_count": 0,
+      "unassigned_count": 1,
+      "all_count": 1
+    },
+    "payload": [
+      {
+        "meta": {
+          "sender": {
+            "additional_attributes": {},
+            "availability_status": "offline",
+            "email": "example@example.com",
+            "id": 160,
+            "name": "Docs Contact renamed",
+            "phone_number": null,
+            "blocked": false,
+            "identifier": "example",
+            "thumbnail": "",
+            "custom_attributes": {},
+            "created_at": 1797958364
+          },
+          "channel": "Channel::Api",
+          "hmac_verified": false
+        },
+        "id": 4,
+        "messages": [
+          {
+            "id": 509,
+            "content": "Opened by the docs harness",
+            "account_id": 2,
+            "inbox_id": 42,
+            "conversation_id": 4,
+            "message_type": 1,
+            "created_at": 1797958364,
+            "updated_at": "2026-12-22T16:52:44.544Z",
+            "private": false,
+            "status": "sent",
+            "source_id": null,
+            "content_type": "text",
+            "content_attributes": {},
+            "sender_type": null,
+            "sender_id": null,
+            "external_source_ids": {},
+            "additional_attributes": {},
+            "processed_message_content": "Opened by th
+… truncated
+```
+
+## Conversation counts
+
+`GET /api/v1/accounts/{account_id}/conversations/meta`
+
+Requires the `conversations:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/conversations/meta" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "meta": {
+    "mine_count": 0,
+    "assigned_count": 0,
+    "unassigned_count": 1,
+    "all_count": 1
+  }
+}
+```
+
+## Show a conversation
+
+`GET /api/v1/accounts/{account_id}/conversations/{conversation_id}`
+
+Requires the `conversations:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/conversations/{conversation_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "meta": {
+    "sender": {
+      "additional_attributes": {},
+      "availability_status": "offline",
+      "email": "example@example.com",
+      "id": 160,
+      "name": "Docs Contact renamed",
+      "phone_number": null,
+      "blocked": false,
+      "identifier": "example",
+      "thumbnail": "",
+      "custom_attributes": {},
+      "created_at": 1797958364
+    },
+    "channel": "Channel::Api",
+    "hmac_verified": false
+  },
+  "id": 4,
+  "messages": [
+    {
+      "id": 509,
+      "content": "Opened by the docs harness",
+      "account_id": 2,
+      "inbox_id": 42,
+      "conversation_id": 4,
+      "message_type": 1,
+      "created_at": 1797958364,
+      "updated_at": "2026-12-22T16:52:44.665Z",
+      "private": false,
+      "status": "failed",
+      "source_id": null,
+      "content_type": "text",
+      "content_attributes": {
+        "external_error": "No WAHA session associated with this inbox"
+      },
+      "sender_type": null,
+      "sender_id": null,
+      "external_source_ids": {},
+      "additional_attributes": {},
+      "processed_message_content": "Opened by the docs harness",
+      "sentiment": {},
+      "conversation": {
+        "assignee_id": null,
+        "unread_count": 0,
+        "last_activity_at": 1797958364,
+        "contact_inbox": {
+          "source_id": "9ec7b66d-6fe2-44a1-9c1e-4f0d01196bb6"
+        }
+      }
+    }
+  ],
+  "account_id": 2,
+  "uuid":
+… truncated
+```
+
+## Resolve a conversation
+
+`POST /api/v1/accounts/{account_id}/conversations/{conversation_id}/toggle_status`
+
+Requires the `conversations:write` scope.
+
+```bash cURL
+curl -X POST "https://app.fovun.com/api/v1/accounts/1/conversations/{conversation_id}/toggle_status" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "status": "resolved"
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "payload": {
+    "success": true,
+    "conversation_id": 4,
+    "current_status": "resolved",
+    "snoozed_until": null
+  }
+}
+```
+
+## Set conversation priority
+
+`POST /api/v1/accounts/{account_id}/conversations/{conversation_id}/toggle_priority`
+
+Requires the `conversations:write` scope.
+
+```bash cURL
+curl -X POST "https://app.fovun.com/api/v1/accounts/1/conversations/{conversation_id}/toggle_priority" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "priority": "high"
+}'
+```
+
+Returns `200` with no body.
+
+## Send a message
+
+`POST /api/v1/accounts/{account_id}/conversations/{conversation_id}/messages`
+
+Requires the `messages:write` scope.
+
+```bash cURL
+curl -X POST "https://app.fovun.com/api/v1/accounts/1/conversations/{conversation_id}/messages" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "content": "Sent by the docs harness",
+  "message_type": "outgoing"
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "id": 511,
+  "content": "Sent by the docs harness",
+  "inbox_id": 42,
+  "conversation_id": 4,
+  "message_type": 1,
+  "content_type": "text",
+  "status": "sent",
+  "content_attributes": {},
+  "additional_attributes": {},
+  "created_at": 1797958364,
+  "private": false,
+  "source_id": null
+}
+```
+
+## List messages
+
+`GET /api/v1/accounts/{account_id}/conversations/{conversation_id}/messages`
+
+Requires the `messages:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/conversations/{conversation_id}/messages" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "meta": {
+    "labels": [
+      "example"
+    ],
+    "additional_attributes": {},
+    "contact": {
+      "additional_attributes": {},
+      "custom_attributes": {},
+      "email": "example@example.com",
+      "id": 160,
+      "identifier": "example",
+      "name": "Docs Contact renamed",
+      "phone_number": null,
+      "thumbnail": "",
+      "blocked": false,
+      "type": "contact"
+    },
+    "agent_last_seen_at": null,
+    "assignee_last_seen_at": null
+  },
+  "payload": [
+    {
+      "id": 509,
+      "content": "Opened by the docs harness",
+      "inbox_id": 42,
+      "conversation_id": 4,
+      "message_type": 1,
+      "content_type": "text",
+      "status": "failed",
+      "content_attributes": {
+        "external_error": "No WAHA session associated with this inbox"
+      },
+      "additional_attributes": {},
+      "created_at": 1797958364,
+      "private": false,
+      "source_id": null
+    },
+    {
+      "id": 510,
+      "content": "Automation System added example",
+      "inbox_id": 42,
+      "conversation_id": 4,
+      "message_type": 2,
+      "content_type": "text",
+      "status": "sent",
+      "content_attributes": {},
+      "additional_attributes": {},
+      "created_at": 1797958364,
+      "private": false,
+      "source_id": null
+    },
+    {
+      "id": 511,
+      "content": "Sent by the docs harness",
+      "inbox_id": 42,
+      "conversation_id": 4,
+      
+… truncated
+```
+
+## Delete a message
+
+`DELETE /api/v1/accounts/{account_id}/conversations/{conversation_id}/messages/{message_id}`
+
+Requires the `messages:write` scope.
+
+```bash cURL
+curl -X DELETE "https://app.fovun.com/api/v1/accounts/1/conversations/{conversation_id}/messages/{message_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "id": 511,
+  "content": "This message was deleted",
+  "inbox_id": 42,
+  "conversation_id": 4,
+  "message_type": 1,
+  "content_type": "text",
+  "status": "sent",
+  "content_attributes": {
+    "deleted": true
+  },
+  "additional_attributes": {},
+  "created_at": 1797958364,
+  "private": false,
+  "source_id": null
+}
+```
+
+## Delete a contact
+
+`DELETE /api/v1/accounts/{account_id}/contacts/{contact_id}`
+
+Requires the `contacts:write` scope.
+
+```bash cURL
+curl -X DELETE "https://app.fovun.com/api/v1/accounts/1/contacts/{contact_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200` with no body.
+
+## Delete an inbox
+
+`DELETE /api/v1/accounts/{account_id}/inboxes/{inbox_id}`
+
+Requires the `inboxes:write` scope.
+
+```bash cURL
+curl -X DELETE "https://app.fovun.com/api/v1/accounts/1/inboxes/{inbox_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "message": "Your inbox deletion request will be processed in some time."
+}
+```
+
+## Message types and response templates
+
+Every message above is plain text. A message can also carry a
+`content_type` such as `input_select`, `cards` or `form`, and what a
+channel can render varies. The support matrix per channel, the exact
+`content_attributes` payload for each type, and how to send a saved
+response template by id are all on
+[Message types](/message-types).
+
+## What you can change on an inbox
+
+`GET` an inbox and you get a flat object. `PATCH` does not take one back.
+The body has three groups, and sending a field in the wrong one is the
+most common mistake with this endpoint.
+
+**Inbox fields go at the top level** and work on any channel: `name`,
+`avatar`, `greeting_enabled`, `greeting_message`, `enable_email_collect`,
+`csat_survey_enabled`, `enable_auto_assignment`, `working_hours_enabled`,
+`out_of_office_message`, `timezone`, `allow_messages_after_resolved`,
+`lock_to_single_conversation`, `portal_id`, `sender_name_type`,
+`business_name` and `csat_config`.
+
+**Channel settings go under `channel`**, and which ones are accepted
+depends on the channel type. For a web widget: `website_url`,
+`widget_color`, `widget_style`, `welcome_title`, `welcome_tagline`,
+`reply_time`, `pre_chat_form_enabled`, `pre_chat_form_options`,
+`continuity_via_email`, `hmac_mandatory`, `enable_initial_message`,
+`initial_message_text`, `initial_message_buttons`, `contact_channels`,
+`launcher_settings` and `selected_feature_flags`.
+
+**Working hours go in their own top-level `working_hours` array**, one
+entry per day, each with `day_of_week`, `closed_all_day`, `open_all_day`,
+`open_hour`, `open_minutes`, `close_hour` and `close_minutes`.
+
+```json Changing the widget colour and the inbox name
+{
+  "name": "Fovun Web",
+  "channel": {
+    "widget_color": "#5E7938",
+    "widget_style": "modern"
+  }
+}
+```
+
+<Warning>
+  A channel setting sent at the top level is **silently discarded** and
+  the request still answers `200`. Nothing tells you it was ignored, so a
+  `PATCH` that appears to succeed while the value never changes almost
+  always means the field needs nesting under `channel`.
+</Warning>
+
+Some fields come back on a read but cannot be written. `id`,
+`channel_id`, `channel_type`, `website_token`, `hmac_token`,
+`web_widget_script`, `contact_link`, `phone_number`, `provider` and the
+reauthorization fields are all generated or provider-owned. Two have a
+different name on the way in: send `avatar` as an upload rather than
+`avatar_url`, and set the help center with `portal_id` rather than
+`help_center`.
+
+## When a channel needs reconnecting
+
+A connected channel can go stale on its own, because the token the
+provider issued can expire or be revoked without anyone touching Fovun.
+Authorization failures are counted, and after two the inbox is flagged and
+the account's administrators are emailed. The count clears only when the
+channel is reconnected, not when a later call happens to succeed.
+
+Two fields on an inbox carry that state.
+
+`reauthorization_required` is a boolean, and it is **only present on
+channels that can go stale**: Facebook, Instagram, Threads, TikTok,
+YouTube, LinkedIn and WhatsApp, plus an email inbox that authenticates
+through Microsoft or Google OAuth. Every other channel omits the field
+rather than sending `false`. So read an absent field as "this channel
+cannot expire", not as "this channel is healthy".
+
+`reauthorization_reason` is sent for LinkedIn only.
+
+| Value | What it means |
+| --- | --- |
+| `reconnect` | The token expired or was revoked. Reconnecting fixes it. |
+| `restricted` | LinkedIn has restricted the account. Reconnecting cannot help, so do not offer it as the fix. |
+| `null` | Flagged without a recorded reason. Treat it as `reconnect`. |
+
+The difference matters. Offering a reconnect button for a `restricted`
+account sends somebody round a loop that cannot succeed, which is why the
+reason is worth reading rather than just the boolean.
+

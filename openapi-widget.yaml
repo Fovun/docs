@@ -1,0 +1,1238 @@
+openapi: 3.1.0
+info:
+  title: Fovun Widget API
+  version: 1.0.0
+  description: |
+    The API behind the Fovun chat widget, for building a chat client of your own.
+
+    This is a visitor-facing API and is separate from the account API. It is
+    authenticated by a website token and a session token rather than by a scoped
+    developer key, and it can only ever see one contact's own conversations.
+
+    Start every session with `POST /api/v1/widget/config`. That call creates the
+    contact if it does not exist yet and returns the session token the rest of
+    the API needs.
+
+servers:
+  - url: https://{host}
+    variables:
+      host:
+        default: app.fovun.com
+        description: Your Fovun installation
+  - url: http://localhost:3500
+    description: Local development
+
+security:
+  - websiteToken: []
+    authToken: []
+
+tags:
+  - name: Session
+    description: Starting a widget session and obtaining a token.
+  - name: Contact
+    description: The visitor on the other end of the conversation.
+  - name: Conversations
+    description: The visitor's conversation and its state.
+  - name: Messages
+    description: Reading and sending messages.
+  - name: Engagement
+    description: Campaigns, events and labels.
+  - name: Voice and video
+    description: Joining a call started from a conversation.
+  - name: Uploads
+    description: Attaching files to a message.
+
+paths:
+  /api/v1/widget/config:
+    post:
+      operationId: createSession
+      tags: [Session]
+      summary: Start a widget session
+      description: |
+        Creates a contact for this visitor if one does not already exist and
+        returns a session token for it, along with everything needed to render
+        the widget.
+
+        This is the only endpoint that does not require a session token. Send one
+        if you have it and the existing contact is reused, otherwise a new
+        contact is created.
+
+        The `auth_token` in the response is the session token. Send it as
+        `X-Auth-Token` on every other call. The `pubsub_token` on the contact
+        subscribes to that conversation's realtime channel.
+      security:
+        - websiteToken: []
+      responses:
+        '200':
+          description: The session token and the widget's configuration.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionResponse'
+        '401':
+          $ref: '#/components/responses/AccountSuspended'
+        '404':
+          $ref: '#/components/responses/UnknownWebsiteToken'
+
+  /api/v1/widget/contact:
+    get:
+      operationId: getContact
+      tags: [Contact]
+      summary: Get the current contact
+      description: |
+        Reports only whether each detail is present, never the value. The widget
+        uses it to decide whether to ask for an email or a name.
+      responses:
+        '200':
+          description: The contact behind the session token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactPresence'
+        '404':
+          $ref: '#/components/responses/UnknownContact'
+    patch:
+      operationId: updateContact
+      tags: [Contact]
+      summary: Update the current contact
+      description: Sets details the visitor has given, such as a name or an email.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContactUpdateRequest'
+      responses:
+        '200':
+          description: The updated contact.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactPresence'
+        '404':
+          $ref: '#/components/responses/UnknownContact'
+
+  /api/v1/widget/contact/set_user:
+    patch:
+      operationId: identifyContact
+      tags: [Contact]
+      summary: Identify the visitor
+      description: |
+        Ties this session to a user you already know, by your own identifier.
+
+        When the identifier belongs to a different contact than the session is
+        currently on, a new contact session is created and the response carries a
+        `widget_auth_token`. Replace your `X-Auth-Token` with it, because the old
+        one still points at the previous contact.
+
+        If the inbox enforces HMAC, `identifier_hash` must be the SHA-256 HMAC of
+        the identifier, keyed with the inbox's HMAC token. Compute it on your
+        server, never in the client, because the key would otherwise be exposed.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IdentifyContactRequest'
+      responses:
+        '200':
+          description: |
+            The contact. Carries `widget_auth_token` only when the session moved
+            to a different contact.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdentifiedContact'
+        '401':
+          description: The identifier hash did not match.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/widget/contact/destroy_custom_attributes:
+    post:
+      operationId: deleteContactCustomAttributes
+      tags: [Contact]
+      summary: Remove custom attributes from the contact
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomAttributeKeys'
+      responses:
+        '200':
+          description: The contact as it now stands.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+
+  /api/v1/widget/conversations:
+    get:
+      operationId: getConversation
+      tags: [Conversations]
+      summary: Get the current conversation
+      description: |
+        Returns the visitor's current conversation, not a list. The response is
+        an empty object when they have never started one, so check for `id`
+        before using it.
+      responses:
+        '200':
+          description: The current conversation, or an empty object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConversationSummary'
+    post:
+      operationId: createConversation
+      tags: [Conversations]
+      summary: Start a conversation
+      description: |
+        Starts a conversation and posts its first message. Contact details sent
+        alongside are applied to the contact, which is how a pre-chat form
+        submits a name and an email together with the opening message.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateConversationRequest'
+      responses:
+        '200':
+          description: The new conversation, including its first message.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+
+  /api/v1/widget/conversations/toggle_status:
+    get:
+      operationId: toggleConversationStatus
+      tags: [Conversations]
+      summary: Resolve the conversation
+      description: |
+        Lets the visitor end the conversation themselves. A GET rather than a
+        POST, which is how the widget calls it.
+
+        Refused unless the inbox has the end conversation option switched on.
+      responses:
+        '200':
+          description: The status was toggled.
+        '403':
+          description: The inbox does not let a visitor end a conversation.
+
+  /api/v1/widget/conversations/update_last_seen:
+    post:
+      operationId: markConversationSeen
+      tags: [Conversations]
+      summary: Mark the conversation as seen
+      description: |
+        Records that the visitor has read up to now, which is what clears the
+        unread count. Succeeds even when there is no conversation yet.
+      responses:
+        '200':
+          description: The last seen time was recorded.
+
+  /api/v1/widget/conversations/toggle_typing:
+    post:
+      operationId: toggleTyping
+      tags: [Conversations]
+      summary: Report the visitor typing
+      description: Broadcasts a typing indicator to the agents on the conversation.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ToggleTypingRequest'
+      responses:
+        '200':
+          description: The typing event was broadcast.
+        '404':
+          description: There is no conversation to type in.
+
+  /api/v1/widget/conversations/transcript:
+    post:
+      operationId: emailTranscript
+      tags: [Conversations]
+      summary: Email the conversation transcript
+      description: Sends the visitor a copy of the conversation so far.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TranscriptRequest'
+      responses:
+        '200':
+          description: The transcript was sent.
+        '404':
+          description: There is no conversation to send.
+
+  /api/v1/widget/conversations/set_custom_attributes:
+    post:
+      operationId: setConversationCustomAttributes
+      tags: [Conversations]
+      summary: Set custom attributes on the conversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomAttributesRequest'
+      responses:
+        '204':
+          description: |
+            The attributes were set. The action renders nothing, so the response
+            carries no body.
+
+  /api/v1/widget/conversations/destroy_custom_attributes:
+    post:
+      operationId: deleteConversationCustomAttributes
+      tags: [Conversations]
+      summary: Remove custom attributes from the conversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomAttributeKeys'
+      responses:
+        '200':
+          description: The conversation as it now stands.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+
+  /api/v1/widget/messages:
+    get:
+      operationId: listMessages
+      tags: [Messages]
+      summary: List messages
+      description: |
+        Returns the conversation's messages, oldest first, with the visitor's
+        last seen time in `meta`. Page backwards with `before` for scrollback.
+      parameters:
+        - name: before
+          in: query
+          description: Return messages with an id below this one.
+          schema:
+            type: integer
+        - name: after
+          in: query
+          description: Return messages with an id above this one.
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: The messages and the visitor's last seen time.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageList'
+    post:
+      operationId: createMessage
+      tags: [Messages]
+      summary: Send a message
+      description: |
+        Posts a message from the visitor. Starts a conversation first if there is
+        not one already.
+
+        Send an `echo_id` of your own making to match the delivered message back
+        to the one you rendered optimistically, since the realtime event arrives
+        before this response does.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateMessageRequest'
+      responses:
+        '200':
+          description: The message as stored.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+
+  /api/v1/widget/messages/{id}:
+    patch:
+      operationId: updateMessage
+      tags: [Messages]
+      summary: Answer a message
+      description: |
+        Submits the visitor's answer to a message that asked for one, which is how
+        a pre-chat form and a satisfaction rating are returned.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateMessageRequest'
+      responses:
+        '200':
+          description: |
+            The contact, when answering changed it. Otherwise an empty object.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '500':
+          description: The submitted values were rejected.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/widget/campaigns:
+    get:
+      operationId: listCampaigns
+      tags: [Engagement]
+      summary: List campaigns
+      description: |
+        The campaigns that could fire for this visitor. Their `trigger_rules`
+        decide which one actually does, and evaluating them is the client's job.
+      responses:
+        '200':
+          description: The campaigns available to this widget.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Campaign'
+
+  /api/v1/widget/events:
+    post:
+      operationId: createEvent
+      tags: [Engagement]
+      summary: Record an event
+      description: Records something the visitor did, which campaigns can trigger on.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateEventRequest'
+      responses:
+        '204':
+          description: The event was recorded.
+
+  /api/v1/widget/inbox_members:
+    get:
+      operationId: listInboxMembers
+      tags: [Engagement]
+      summary: List the agents on this inbox
+      description: |
+        The agents who answer this widget and whether each is available, which is
+        what a client shows as who the visitor is talking to.
+      responses:
+        '200':
+          description: The agents on the inbox.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InboxMemberList'
+
+  /api/v1/widget/labels:
+    post:
+      operationId: createLabel
+      tags: [Engagement]
+      summary: Add a label to the conversation
+      description: |
+        Only labels that already exist on the account can be added. An unknown one
+        is ignored rather than refused.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LabelRequest'
+      responses:
+        '204':
+          description: The label was added, or was unknown and ignored.
+
+  /api/v1/widget/labels/{id}:
+    delete:
+      operationId: deleteLabel
+      tags: [Engagement]
+      summary: Remove a label from the conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The label's title.
+          schema:
+            type: string
+      responses:
+        '204':
+          description: The label was removed.
+
+  /api/v1/widget/voice_agents/status:
+    get:
+      operationId: getVoiceAgentStatus
+      tags: [Voice and video]
+      summary: Check whether a voice agent is available
+      description: |
+        Reports whether this inbox has an active voice agent, which is what a
+        client uses to decide whether to offer a call button at all.
+      responses:
+        '200':
+          description: Whether a voice agent is available.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VoiceAgentStatus'
+
+  /api/v1/widget/voice_agents/start_call:
+    post:
+      operationId: startVoiceCall
+      tags: [Voice and video]
+      summary: Start a call with the voice agent
+      description: |
+        Opens a LiveKit room, starts a voice session and returns the credentials
+        the visitor's client needs to join it. A conversation is reused if one is
+        open, otherwise a new one is started, and a message is posted to it so the
+        call is visible to agents.
+
+        Keep the `session_id`. It is what ends the call afterwards.
+      responses:
+        '200':
+          description: The room and the token to join it.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VoiceCallSession'
+        '404':
+          description: This inbox has no active voice agent.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: |
+            LiveKit is not configured, or the room, conversation or token could
+            not be created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/widget/voice_agents/call_ended:
+    post:
+      operationId: endVoiceCall
+      tags: [Voice and video]
+      summary: Report that the call has ended
+      description: |
+        Closes the voice session and records what came out of it. A summary is
+        posted to the conversation as a private note, and a transcript link is
+        saved against the contact. Both are optional.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EndVoiceCallRequest'
+      responses:
+        '200':
+          description: The session was closed.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+        '404':
+          description: No voice session has that id.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/widget/integrations/live_kit/add_participant_to_meeting:
+    post:
+      operationId: joinLiveKitMeeting
+      tags: [Voice and video]
+      summary: Join a LiveKit meeting
+      description: |
+        Returns the credentials for the visitor to join the meeting carried by a
+        message. The message must be one an agent sent to start a call, so its
+        `content_type` has to be `integrations`; the room is read from the
+        message rather than taken from the caller.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JoinMeetingRequest'
+      responses:
+        '200':
+          description: The room and the token to join it.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LiveKitCredentials'
+        '422':
+          description: |
+            The message does not carry a meeting, or a token could not be issued.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/widget/integrations/dyte/add_participant_to_meeting:
+    post:
+      operationId: joinDyteMeeting
+      tags: [Voice and video]
+      summary: Join a Dyte meeting
+      description: |
+        The Dyte equivalent of the LiveKit call above. The message must carry a
+        meeting, so its `content_type` has to be `integrations`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JoinMeetingRequest'
+      responses:
+        '200':
+          description: |
+            Dyte's own participant payload, passed through unchanged.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '422':
+          description: The message does not carry a meeting, or Dyte refused.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/widget/direct_uploads:
+    post:
+      operationId: createDirectUpload
+      tags: [Uploads]
+      summary: Reserve an upload for an attachment
+      description: |
+        Rails Active Storage direct upload. It stores no bytes: it records the
+        file and returns a URL to PUT them to, with the headers that upload needs.
+
+        Send the file to `direct_upload.url` yourself, then send `signed_id` as
+        the attachment when posting the message.
+
+        Unlike every other endpoint here, this one also requires a Rails CSRF
+        token in `X-CSRF-Token`. It inherits Active Storage's own controller
+        rather than the widget base controller, so forgery protection applies and
+        the two widget credentials are not enough on their own. The hosted widget
+        satisfies this because its page carries a `csrf-token` meta tag that
+        Active Storage's client reads. A client of your own has no way to obtain
+        that token, so attachments are currently out of reach outside the hosted
+        widget.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DirectUploadRequest'
+      responses:
+        '200':
+          description: Where to put the bytes, and the id to attach afterwards.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DirectUpload'
+        '422':
+          description: |
+            The CSRF token was missing or did not verify. The body is empty.
+
+components:
+  securitySchemes:
+    websiteToken:
+      type: apiKey
+      in: query
+      name: website_token
+      description: |
+        Identifies the widget. It is the token in your embed snippet and is
+        public by design, so it is safe in a client.
+    authToken:
+      type: apiKey
+      in: header
+      name: X-Auth-Token
+      description: |
+        The session token from `POST /api/v1/widget/config`. It identifies the
+        visitor and scopes every call to their own conversations.
+
+  responses:
+    UnknownWebsiteToken:
+      description: No widget has that website token.
+    UnknownContact:
+      description: The session token does not match a contact on this inbox.
+    AccountSuspended:
+      description: The account this widget belongs to is suspended.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+
+    SessionResponse:
+      type: object
+      properties:
+        website_channel_config:
+          $ref: '#/components/schemas/WidgetConfig'
+        contact:
+          $ref: '#/components/schemas/SessionContact'
+        global_config:
+          type: object
+          additionalProperties: true
+          description: Installation-wide branding, such as the logo and brand name.
+
+    WidgetConfig:
+      type: object
+      properties:
+        auth_token:
+          type: string
+          description: The session token. Send it as `X-Auth-Token`.
+        api_host:
+          type: string
+        website_token:
+          type: string
+        website_name:
+          type: string
+        widget_color:
+          type: string
+        widget_style:
+          type: string
+        avatar_url:
+          type: string
+        locale:
+          type: string
+        enabled_languages:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        enabled_features:
+          type: array
+          items:
+            type: string
+        welcome_title:
+          type: string
+        welcome_tagline:
+          type: string
+        reply_time:
+          type: string
+        out_of_office_message:
+          type: string
+        working_hours_enabled:
+          type: boolean
+        working_hours:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        timezone:
+          type: string
+        utc_off_set:
+          type: string
+        pre_chat_form_enabled:
+          type: boolean
+        pre_chat_form_options:
+          type: object
+          additionalProperties: true
+        csat_survey_enabled:
+          type: boolean
+        allow_messages_after_resolved:
+          type: boolean
+        disable_branding:
+          type: boolean
+        contact_channels:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        portal:
+          type: object
+          additionalProperties: true
+          description: The help center attached to this inbox, when there is one.
+
+    SessionContact:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        phone_number:
+          type: string
+        identifier:
+          type: string
+        pubsub_token:
+          type: string
+          description: Subscribes to this contact's realtime channel.
+
+    ContactPresence:
+      type: object
+      description: Whether each detail is set, rather than what it is.
+      properties:
+        id:
+          type: integer
+        has_name:
+          type: boolean
+        has_email:
+          type: boolean
+        has_phone_number:
+          type: boolean
+        identifier:
+          type: string
+
+    IdentifiedContact:
+      type: object
+      properties:
+        id:
+          type: integer
+        has_name:
+          type: boolean
+        has_email:
+          type: boolean
+        has_phone_number:
+          type: boolean
+        widget_auth_token:
+          type: string
+          description: |
+            Present only when the session moved to a different contact. Replace
+            your `X-Auth-Token` with it.
+
+    ContactUpdateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        phone_number:
+          type: string
+        avatar_url:
+          type: string
+        identifier:
+          type: string
+        custom_attributes:
+          type: object
+          additionalProperties: true
+        additional_attributes:
+          type: object
+          additionalProperties: true
+
+    IdentifyContactRequest:
+      type: object
+      required: [identifier]
+      properties:
+        identifier:
+          type: string
+          description: Your own identifier for this user.
+        identifier_hash:
+          type: string
+          description: |
+            SHA-256 HMAC of the identifier, keyed with the inbox's HMAC token.
+            Required when the inbox enforces HMAC.
+        name:
+          type: string
+        email:
+          type: string
+        phone_number:
+          type: string
+        avatar_url:
+          type: string
+        custom_attributes:
+          type: object
+          additionalProperties: true
+
+    CustomAttributeKeys:
+      type: object
+      properties:
+        custom_attribute:
+          type: array
+          description: The attribute keys to remove.
+          items:
+            type: string
+
+    CustomAttributesRequest:
+      type: object
+      properties:
+        custom_attributes:
+          type: object
+          additionalProperties: true
+
+    ConversationSummary:
+      type: object
+      description: |
+        Empty when the visitor has never started a conversation, so check for
+        `id` before reading the rest.
+      properties:
+        id:
+          type: integer
+          description: The conversation's display id, which is what every other call takes.
+        inbox_id:
+          type: integer
+        status:
+          type: string
+        contact_last_seen_at:
+          type: integer
+          description: Unix seconds.
+
+    Conversation:
+      type: object
+      properties:
+        id:
+          type: integer
+        inbox_id:
+          type: integer
+        status:
+          type: string
+        contact_last_seen_at:
+          type: integer
+        custom_attributes:
+          type: object
+          additionalProperties: true
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/Message'
+        contact:
+          type: object
+          additionalProperties: true
+          description: The full contact record, not the presence summary.
+
+    CreateConversationRequest:
+      type: object
+      properties:
+        contact:
+          type: object
+          properties:
+            name:
+              type: string
+            email:
+              type: string
+            phone_number:
+              type: string
+        message:
+          type: object
+          properties:
+            content:
+              type: string
+            referer_url:
+              type: string
+            timestamp:
+              type: string
+            echo_id:
+              type: string
+        custom_attributes:
+          type: object
+          additionalProperties: true
+
+    ToggleTypingRequest:
+      type: object
+      required: [typing_status]
+      properties:
+        typing_status:
+          type: string
+          enum: [on, off]
+
+    TranscriptRequest:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          description: Where to send the transcript.
+
+    Message:
+      type: object
+      properties:
+        id:
+          type: integer
+        content:
+          type: string
+        message_type:
+          type: integer
+          description: 0 incoming from the visitor, 1 outgoing from an agent, 2 activity, 3 template.
+        content_type:
+          type: string
+        content_attributes:
+          type: object
+          additionalProperties: true
+        created_at:
+          type: integer
+          description: Unix seconds.
+        conversation_id:
+          type: integer
+        inbox_id:
+          type: integer
+        source_id:
+          type: string
+        private:
+          type: boolean
+        attachments:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        sender:
+          type: object
+          additionalProperties: true
+
+    MessageList:
+      type: object
+      properties:
+        payload:
+          type: array
+          items:
+            $ref: '#/components/schemas/Message'
+        meta:
+          type: object
+          properties:
+            contact_last_seen_at:
+              type: integer
+
+    CreateMessageRequest:
+      type: object
+      properties:
+        message:
+          type: object
+          properties:
+            content:
+              type: string
+            referer_url:
+              type: string
+              description: The page this message was sent from.
+            timestamp:
+              type: string
+            echo_id:
+              type: string
+              description: Your own id, echoed back so you can match the message you rendered.
+            reply_to:
+              type: integer
+              description: The id of the message being replied to.
+        contact:
+          type: object
+          properties:
+            name:
+              type: string
+            email:
+              type: string
+
+    UpdateMessageRequest:
+      type: object
+      properties:
+        message:
+          type: object
+          properties:
+            submitted_values:
+              type: array
+              items:
+                type: object
+                properties:
+                  name:
+                    type: string
+                  title:
+                    type: string
+                  value:
+                    type: string
+                  csat_survey_response:
+                    type: object
+                    properties:
+                      rating:
+                        type: integer
+                      feedback_message:
+                        type: string
+
+    Campaign:
+      type: object
+      properties:
+        id:
+          type: integer
+        message:
+          type: string
+        trigger_rules:
+          type: object
+          additionalProperties: true
+          description: What has to be true for this campaign to fire.
+        trigger_only_during_business_hours:
+          type: boolean
+        sender:
+          type: object
+          additionalProperties: true
+
+    CreateEventRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        event_info:
+          type: object
+          additionalProperties: true
+
+    InboxMemberList:
+      type: object
+      properties:
+        payload:
+          type: array
+          items:
+            $ref: '#/components/schemas/InboxMember'
+
+    InboxMember:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        avatar_url:
+          type: string
+        availability_status:
+          type: string
+
+    VoiceAgentStatus:
+      type: object
+      properties:
+        has_voice_agent:
+          type: boolean
+        voice_agent_id:
+          type: integer
+          description: Null when there is no active agent.
+
+    VoiceCallSession:
+      type: object
+      properties:
+        token:
+          type: string
+          description: The visitor's LiveKit access token.
+        livekit_url:
+          type: string
+        room_name:
+          type: string
+        session_id:
+          type: integer
+          description: Pass this back when the call ends.
+
+    EndVoiceCallRequest:
+      type: object
+      required: [session_id]
+      properties:
+        session_id:
+          type: integer
+        duration:
+          type: integer
+          description: Call length in seconds.
+        transcript_url:
+          type: string
+          description: Saved as a note on the contact.
+        transcript_summary:
+          type: string
+          description: Posted to the conversation as a private note.
+
+    JoinMeetingRequest:
+      type: object
+      required: [message_id]
+      properties:
+        message_id:
+          type: integer
+          description: The message carrying the meeting.
+
+    LiveKitCredentials:
+      type: object
+      properties:
+        token:
+          type: string
+        livekit_url:
+          type: string
+        room_name:
+          type: string
+
+    DirectUploadRequest:
+      type: object
+      required: [blob]
+      properties:
+        blob:
+          type: object
+          required: [filename, byte_size, checksum, content_type]
+          properties:
+            filename:
+              type: string
+            byte_size:
+              type: integer
+            checksum:
+              type: string
+              description: Base64 MD5 of the file.
+            content_type:
+              type: string
+
+    DirectUpload:
+      type: object
+      properties:
+        id:
+          type: integer
+        key:
+          type: string
+        filename:
+          type: string
+        content_type:
+          type: string
+        byte_size:
+          type: integer
+        checksum:
+          type: string
+        signed_id:
+          type: string
+          description: Send this as the attachment when posting the message.
+        attachable_sgid:
+          type: string
+        service_name:
+          type: string
+        metadata:
+          type: object
+          additionalProperties: true
+        created_at:
+          type: string
+          format: date-time
+        direct_upload:
+          type: object
+          properties:
+            url:
+              type: string
+              description: PUT the bytes here.
+            headers:
+              type: object
+              additionalProperties: true
+
+    LabelRequest:
+      type: object
+      required: [label]
+      properties:
+        label:
+          type: string
+          description: The label's title. It must already exist on the account.

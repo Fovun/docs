@@ -1,0 +1,95 @@
+---
+title: "Authentication"
+description: "Three ways to get a token, and which one your integration wants."
+icon: "key"
+---
+
+Fovun has three credentials. They differ in who they act as, not just in how they are issued.
+
+| | Acts as | Header | Lifetime |
+| --- | --- | --- | --- |
+| OAuth access token | The user who authorized your app | `Authorization: Bearer` | 2 hours, refreshable |
+| Developer app key | Nobody | `api_access_token` | Until revoked |
+| Personal access token | You | `api_access_token` | Until revoked |
+
+Build on OAuth when your app acts for other people's accounts. Use a developer app key for your own backend. Use a personal access token for a script you run once.
+
+## OAuth
+
+<Steps>
+  <Step title="Register an app with a redirect URI">
+    In **Settings > Developers**, create an app and give it a redirect URI. It must be `https`, and it must sit inside your app's allowed origins.
+  </Step>
+  <Step title="Send the user to the consent screen">
+    ```
+    GET /oauth/authorize
+      ?client_id=YOUR_CLIENT_ID
+      &redirect_uri=https://yourapp.com/callback
+      &response_type=code
+      &scope=conversations:read messages:write
+    ```
+    Name every scope you need. There are no default scopes, so a token is never broader than the request that asked for it.
+  </Step>
+  <Step title="Exchange the code for a token">
+    ```bash
+    curl -X POST "https://app.fovun.com/oauth/token" \
+      -d grant_type=authorization_code \
+      -d code=THE_CODE \
+      -d client_id=YOUR_CLIENT_ID \
+      -d client_secret=YOUR_CLIENT_SECRET \
+      -d redirect_uri=https://yourapp.com/callback
+    ```
+  </Step>
+  <Step title="Call the API">
+    ```bash
+    curl "https://app.fovun.com/api/v1/accounts/1/conversations" \
+      -H "Authorization: Bearer $ACCESS_TOKEN"
+    ```
+  </Step>
+</Steps>
+
+Authorization code is the only grant. Client credentials and password grants are deliberately absent, because both would let an app act without anyone consenting, and that is what developer app keys already do.
+
+### A token can never outgrow the person who granted it
+
+An OAuth token acts as the authorizing user, so it sees exactly what they see. On top of that, every request is checked against what that user's role could grant in that account.
+
+<Note>
+  The ceiling is re-checked on each request rather than only at consent. If an administrator authorizes your app and is later demoted to agent, the token loses the administrator-only reach immediately. You do not need to do anything, and neither does the user.
+</Note>
+
+Access tokens last two hours. Use the refresh token to get another, so a leaked token expires on its own and a revoked app loses access at the next refresh.
+
+## Developer app keys
+
+A key belongs to an app rather than a person, and carries only the scopes you grant it.
+
+```bash
+curl "https://app.fovun.com/api/v1/accounts/1/conversations" \
+  -H "api_access_token: $FOVUN_API_KEY"
+```
+
+No bearer prefix on this one. The key is shown once when minted, so store it where your server keeps its other secrets.
+
+<Warning>
+  Never put a key in a browser, a mobile app, or anything a customer can read. A key is not scoped to a user, so whoever holds it has everything it was granted. For browser code, have your own server make the call and pass the result on.
+</Warning>
+
+Because a key acts as nobody, a few endpoints have nothing for it to act as. Saved filters and notifications belong to a person. Use OAuth or a personal access token for those.
+
+## Personal access tokens
+
+Under **Profile settings**. It carries everything you can do, cannot be narrowed, and dies when you leave the account. Fine for trying something. Not the path for anything that runs twice.
+
+## Finding your account id
+
+Almost every path contains one. It is in the dashboard URL after `/accounts/`, and `GET /api/v1/accounts/{account_id}` returns the account itself.
+
+## Checking a credential works
+
+```bash
+curl -i "https://app.fovun.com/api/v1/accounts/1/contacts" \
+  -H "api_access_token: $FOVUN_API_KEY"
+```
+
+`200` means it is valid and carries `contacts:read`. `401` means it is wrong or revoked. `403` means it is valid but was not granted that scope. See [Errors](/errors).

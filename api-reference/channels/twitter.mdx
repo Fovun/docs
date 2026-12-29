@@ -1,0 +1,74 @@
+---
+title: "Create a Twitter/X inbox"
+sidebarTitle: "Twitter/X"
+description: "Mentions and direct messages on an X account."
+api: "POST /api/v1/accounts/{account_id}/inboxes"
+---
+
+All four values come from the X developer portal, from the app you want Fovun to act as.
+
+Requires the `inboxes:write` scope.
+
+<ParamField path="account_id" type="integer" required>
+  The account the inbox belongs to.
+</ParamField>
+
+<ParamField body="name" type="string" required>
+  What the inbox is called in the dashboard. Any channel takes this.
+</ParamField>
+
+<ParamField body="channel.type" type="string" required>
+  Must be `twitter`.
+</ParamField>
+
+<ParamField body="channel.twitter_api_key" type="string" required>
+  From the X app.
+</ParamField>
+
+<ParamField body="channel.twitter_api_secret" type="string" required>
+  From the same app.
+</ParamField>
+
+<ParamField body="channel.twitter_access_token" type="string" required>
+  For the account being connected.
+</ParamField>
+
+<ParamField body="channel.twitter_access_token_secret" type="string" required>
+  Its paired secret.
+</ParamField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST https://app.fovun.com/api/v1/accounts/{account_id}/inboxes \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "name": "Support",
+  "channel": {
+    "type": "twitter",
+    "twitter_api_key": "the api key",
+    "twitter_api_secret": "the api secret",
+    "twitter_access_token": "the access token",
+    "twitter_access_token_secret": "the token secret"
+  }
+}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "id": 52,
+  "name": "Support",
+  "channel_type": "Channel::Twitter",
+  "channel_id": 11,
+  "enable_auto_assignment": true,
+  "greeting_enabled": false,
+  "timezone": "UTC"
+}
+```
+
+</ResponseExample>

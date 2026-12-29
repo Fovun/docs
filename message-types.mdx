@@ -1,0 +1,359 @@
+---
+title: "Message types"
+description: "What you can send on each channel, and the exact payload each one takes."
+---
+
+Every message carries a `content_type`. Plain text is the default and works
+everywhere. The rest are interactive, and which ones reach a customer depends
+entirely on what the channel underneath supports.
+
+Sending an interactive type to a channel that cannot render it does not raise an
+error. The message is created and the recipient sees the plain `content` instead,
+so the fallback text is worth writing properly.
+
+## What each channel supports
+
+<Note>
+  WhatsApp here means the Cloud API channel. WAHA is the other WhatsApp
+  channel and supports a different set entirely, which is why they have their
+  own columns.
+</Note>
+
+| `content_type` | Web widget | API | Facebook | Instagram | WhatsApp | WAHA | LINE |
+| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `text` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `input_select` | ✓ | ✓ | ✓ | ✓ | ✓ | | ✓ |
+| `cards` | ✓ | ✓ | ✓ | ✓ | | | |
+| `form` | ✓ | ✓ | | | | | |
+| `input_csat` | ✓ | ✓ | | | | | |
+| `article` | ✓ | ✓ | | | | | |
+| `fb_buttons` | | | ✓ | ✓ | | | |
+| `product` | | | ✓ | ✓ | | | |
+| `coupon` | | | ✓ | | | | |
+| `customer_information` | | | ✓ | | | | |
+| `catalog_product` | | | | | ✓ | | |
+| `catalog_product_list` | | | | | ✓ | | |
+| `flow` | | | | | ✓ | | |
+| `waha_poll` | | | | | | ✓ | |
+| `waha_list` | | | | | | ✓ | |
+| `waha_contact` | | | | | | ✓ | |
+
+Telegram, LinkedIn, Twitter, SMS, Email, TikTok, YouTube and Threads take text
+and attachments only. They have no interactive types.
+
+<Warning>
+  On WhatsApp, every interactive type (`input_select`, `catalog_product`,
+  `catalog_product_list` and `flow`) is refused outside the 24 hour customer
+  service window. Only an approved template can open a conversation after that,
+  which is the `template_params` path at the bottom of this page.
+</Warning>
+
+## The payloads
+
+Each one is the `content_attributes` object on
+`POST /api/v1/accounts/{account_id}/conversations/{conversation_id}/messages`.
+`content` is the text shown alongside, and the fallback where the channel cannot
+render the type.
+
+<Note>
+  These are enforced. `ContentAttributeValidator` rejects an unknown key or a
+  missing required one when the message is created, so a wrong payload comes
+  back as a validation error rather than a message nobody can read.
+</Note>
+
+### `input_select`
+
+A list of choices. Facebook sends it as quick replies, LINE as a template.
+
+```json
+{
+  "content": "Your favorite food",
+  "content_type": "input_select",
+  "content_attributes": {
+    "items": [
+      { "title": "🌯 Burrito", "value": "Burrito" },
+      { "title": "🍝 Pasta", "value": "Pasta" }
+    ]
+  }
+}
+```
+
+`title` is what the customer sees, `value` is what comes back on the reply. An
+item may also carry `description`, `url`, `row` and `col`. No other key is
+accepted.
+
+For a WhatsApp list message, give `sections` instead of `items`. Every section
+needs a `title` and at least one row, and every row needs a `title`.
+
+```json
+{
+  "content_type": "input_select",
+  "content_attributes": {
+    "sections": [
+      {
+        "title": "Support",
+        "rows": [{ "title": "Billing", "description": "Invoices and payments" }]
+      }
+    ]
+  }
+}
+```
+
+### `cards`
+
+A carousel. Facebook maps this to its generic template.
+
+```json
+{
+  "content": "Pick a shoe",
+  "content_type": "cards",
+  "content_attributes": {
+    "items": [
+      {
+        "media_url": "https://example.com/shoe.jpg",
+        "title": "Acme Shoes 2.0",
+        "description": "Move with Acme Shoe 2.0",
+        "actions": [
+          { "type": "link", "text": "View More", "uri": "https://example.com/shoes" },
+          { "type": "postback", "text": "Add to cart", "payload": "ITEM_SELECTED" }
+        ]
+      }
+    ]
+  }
+}
+```
+
+Item keys are `title`, `description`, `media_url` and `actions`. **Every card
+must have at least one action**, a card without one is rejected. An action is
+either `link`, which needs `uri`, or `postback`, which needs `payload`. A
+postback's `payload` comes back to you as the customer's reply.
+
+### `form`
+
+Collects several fields at once. Web widget only.
+
+```json
+{
+  "content_type": "form",
+  "content_attributes": {
+    "items": [
+      {
+        "name": "email",
+        "label": "Email",
+        "placeholder": "Please enter your email",
+        "type": "email",
+        "required": "required",
+        "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+        "pattern_error": "Please fill this field"
+      }
+    ]
+  }
+}
+```
+
+Allowed keys are `type`, `name`, `label`, `title`, `placeholder`, `options`,
+`default`, `required`, `pattern` and `pattern_error`. `pattern` is a regular
+expression and `pattern_error` is shown when it fails.
+
+### `input_csat`
+
+A satisfaction rating. It takes no `content_attributes` at all.
+
+```json
+{
+  "content": "Please rate the support",
+  "content_type": "input_csat"
+}
+```
+
+### `article`
+
+A list of links, used to surface help center articles. Items take `title`,
+`description` and `link`, and nothing else.
+
+```json
+{
+  "content_type": "article",
+  "content_attributes": {
+    "items": [
+      { "title": "Acme Hardware", "description": "Hardware reimagined", "link": "https://example.com/hardware" }
+    ]
+  }
+}
+```
+
+### `fb_buttons`
+
+Facebook and Instagram button template. Note this one uses `buttons`, not
+`items`.
+
+```json
+{
+  "content": "What next?",
+  "content_type": "fb_buttons",
+  "content_attributes": {
+    "buttons": [
+      { "type": "web_url", "title": "Visit site", "url": "https://example.com" },
+      { "type": "postback", "title": "Talk to us", "payload": "TALK_TO_AGENT" }
+    ]
+  }
+}
+```
+
+### `product`
+
+Facebook and Instagram, by catalog id.
+
+```json
+{
+  "content_type": "product",
+  "content_attributes": { "product_ids": ["1234567890"] }
+}
+```
+
+### `catalog_product` and `catalog_product_list`
+
+WhatsApp. A single product needs both `catalog_id` and `product_retailer_id`.
+
+```json
+{
+  "content_type": "catalog_product",
+  "content_attributes": {
+    "catalog_id": "1234567890",
+    "product_retailer_id": "SKU-001"
+  }
+}
+```
+
+A list needs `catalog_id` and a `sections` array instead.
+
+```json
+{
+  "content_type": "catalog_product_list",
+  "content_attributes": {
+    "catalog_id": "1234567890",
+    "sections": [
+      {
+        "title": "Best sellers",
+        "product_items": [{ "product_retailer_id": "SKU-001" }]
+      }
+    ]
+  }
+}
+```
+
+### `flow`
+
+WhatsApp Flows. Both keys are required.
+
+```json
+{
+  "content_type": "flow",
+  "content_attributes": {
+    "flow_id": "1234567890",
+    "flow_cta": "Book now"
+  }
+}
+```
+
+### `waha_poll`
+
+WAHA only.
+
+```json
+{
+  "content_type": "waha_poll",
+  "content_attributes": {
+    "name": "Which day suits you?",
+    "options": ["Monday", "Tuesday", "Wednesday"],
+    "selectableOptionsCount": 1
+  }
+}
+```
+
+`selectableOptionsCount` defaults to 1. Raise it to allow multiple answers.
+
+### `waha_list`
+
+WAHA only. Sections of rows behind a button.
+
+```json
+{
+  "content": "Choose a service",
+  "content_type": "waha_list",
+  "content_attributes": {
+    "title": "Our services",
+    "button": "View Options",
+    "sections": [
+      {
+        "title": "Support",
+        "rows": [
+          { "rowId": "billing", "title": "Billing", "description": "Invoices and payments" }
+        ]
+      }
+    ]
+  }
+}
+```
+
+`button` defaults to `View Options` and `title` falls back to `content`.
+
+### `waha_contact`
+
+WAHA only. Shares contacts you already hold, by id.
+
+```json
+{
+  "content_type": "waha_contact",
+  "content_attributes": { "contact_ids": [42, 43] }
+}
+```
+
+## Sending a response template
+
+A canned response, which the dashboard calls a **response template**, is a
+pre-written reply. In the dashboard an agent inserts one by typing `!` and the
+shortcode.
+
+Send one by id and Fovun expands it for you:
+
+```json
+{
+  "canned_response_id": 56
+}
+```
+
+Variables inside it are resolved at send time, so a template reading
+`Hi {{contact.name}}, thanks for reaching out.` arrives as
+`Hi Ada Lovelace, thanks for reaching out.`
+
+Pass `canned_response_id` or `content`, not both. An id that does not exist on
+your account is refused rather than sent empty. List the available ones with
+`GET /api/v1/accounts/{account_id}/canned_responses`.
+
+## WhatsApp templates
+
+An approved WhatsApp template is a different thing to a response template,
+despite the name. It is the only way to message someone outside the 24 hour
+window, and it is approved by Meta rather than written in Fovun.
+
+```json
+{
+  "content": "Your order {{1}} has shipped",
+  "template_params": {
+    "name": "order_update",
+    "language": "en_US",
+    "processed_params": {
+      "body": { "1": "A-1234" },
+      "buttons": [{ "parameter": "A-1234" }]
+    }
+  }
+}
+```
+
+Only `name` is required. `language` defaults to `en`, and `namespace` and
+`category` are accepted for providers that need them.
+
+`processed_params.body` is keyed by the placeholder number in the approved
+template, so `{{1}}` is filled by `"1"`. `processed_params.buttons` is only
+needed when the template has a button whose URL carries a `{{1}}` of its own.

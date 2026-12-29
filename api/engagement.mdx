@@ -1,0 +1,486 @@
+---
+title: "Campaigns"
+description: "Reaching out rather than replying, and the service levels a conversation is held to."
+---
+
+Replace `{account_id}` with your account id, and send your key in the `api_access_token` header.
+
+## Create a campaign
+
+`POST /api/v1/accounts/{account_id}/campaigns`
+
+Requires the `campaigns:write` scope.
+
+```bash cURL
+curl -X POST "https://app.fovun.com/api/v1/accounts/1/campaigns" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "campaign": {
+    "title": "Docs campaign example",
+    "description": "Written by the docs harness",
+    "message": "Can we help with anything?",
+    "inbox_id": "43",
+    "campaign_type": "ongoing",
+    "enabled": false,
+    "trigger_rules": {
+      "url": "https://example.com",
+      "time_on_page": 10
+    }
+  }
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "id": 3,
+  "title": "Docs campaign example",
+  "description": "Written by the docs harness",
+  "account_id": 2,
+  "inbox": {
+    "id": 43,
+    "avatar_url": "",
+    "channel_id": 8,
+    "name": "Docs widget example",
+    "channel_type": "Channel::WebWidget",
+    "contact_link": null,
+    "greeting_enabled": false,
+    "greeting_message": null,
+    "working_hours_enabled": false,
+    "enable_email_collect": true,
+    "csat_survey_enabled": false,
+    "csat_config": {},
+    "enable_auto_assignment": true,
+    "auto_assignment_config": {},
+    "out_of_office_message": null,
+    "working_hours": [
+      {
+        "day_of_week": 0,
+        "closed_all_day": true,
+        "open_hour": null,
+        "open_minutes": null,
+        "close_hour": null,
+        "close_minutes": null,
+        "open_all_day": false
+      },
+      {
+        "day_of_week": 1,
+        "closed_all_day": false,
+        "open_hour": 9,
+        "open_minutes": 0,
+        "close_hour": 17,
+        "close_minutes": 0,
+        "open_all_day": false
+      },
+      {
+        "day_of_week": 2,
+        "closed_all_day": false,
+        "open_hour": 9,
+        "open_minutes": 0,
+        "close_hour": 17,
+        "close_minutes": 0,
+        "open_all_day": false
+      },
+      {
+        "day_of_week": 3,
+        "closed_all_day": false,
+        "open_hour": 9,
+        "open_minutes": 0,
+        "close_hour": 17,
+        
+… truncated
+```
+
+## List campaigns
+
+`GET /api/v1/accounts/{account_id}/campaigns`
+
+Requires the `campaigns:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/campaigns" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+[
+  {
+    "id": 3,
+    "title": "Docs campaign example",
+    "description": "Written by the docs harness",
+    "account_id": 2,
+    "inbox": {
+      "id": 43,
+      "avatar_url": "",
+      "channel_id": 8,
+      "name": "Docs widget example",
+      "channel_type": "Channel::WebWidget",
+      "contact_link": null,
+      "greeting_enabled": false,
+      "greeting_message": null,
+      "working_hours_enabled": false,
+      "enable_email_collect": true,
+      "csat_survey_enabled": false,
+      "csat_config": {},
+      "enable_auto_assignment": true,
+      "auto_assignment_config": {},
+      "out_of_office_message": null,
+      "working_hours": [
+        {
+          "day_of_week": 0,
+          "closed_all_day": true,
+          "open_hour": null,
+          "open_minutes": null,
+          "close_hour": null,
+          "close_minutes": null,
+          "open_all_day": false
+        },
+        {
+          "day_of_week": 1,
+          "closed_all_day": false,
+          "open_hour": 9,
+          "open_minutes": 0,
+          "close_hour": 17,
+          "close_minutes": 0,
+          "open_all_day": false
+        },
+        {
+          "day_of_week": 2,
+          "closed_all_day": false,
+          "open_hour": 9,
+          "open_minutes": 0,
+          "close_hour": 17,
+          "close_minutes": 0,
+          "open_all_day": false
+        },
+        {
+          "day_of_week": 3,
+          "clo
+… truncated
+```
+
+## Show a campaign
+
+`GET /api/v1/accounts/{account_id}/campaigns/{campaign_id}`
+
+Requires the `campaigns:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/campaigns/{campaign_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "id": 3,
+  "title": "Docs campaign example",
+  "description": "Written by the docs harness",
+  "account_id": 2,
+  "inbox": {
+    "id": 43,
+    "avatar_url": "",
+    "channel_id": 8,
+    "name": "Docs widget example",
+    "channel_type": "Channel::WebWidget",
+    "contact_link": null,
+    "greeting_enabled": false,
+    "greeting_message": null,
+    "working_hours_enabled": false,
+    "enable_email_collect": true,
+    "csat_survey_enabled": false,
+    "csat_config": {},
+    "enable_auto_assignment": true,
+    "auto_assignment_config": {},
+    "out_of_office_message": null,
+    "working_hours": [
+      {
+        "day_of_week": 0,
+        "closed_all_day": true,
+        "open_hour": null,
+        "open_minutes": null,
+        "close_hour": null,
+        "close_minutes": null,
+        "open_all_day": false
+      },
+      {
+        "day_of_week": 1,
+        "closed_all_day": false,
+        "open_hour": 9,
+        "open_minutes": 0,
+        "close_hour": 17,
+        "close_minutes": 0,
+        "open_all_day": false
+      },
+      {
+        "day_of_week": 2,
+        "closed_all_day": false,
+        "open_hour": 9,
+        "open_minutes": 0,
+        "close_hour": 17,
+        "close_minutes": 0,
+        "open_all_day": false
+      },
+      {
+        "day_of_week": 3,
+        "closed_all_day": false,
+        "open_hour": 9,
+        "open_minutes": 0,
+        "close_hour": 17,
+        
+… truncated
+```
+
+## Update a campaign
+
+`PATCH /api/v1/accounts/{account_id}/campaigns/{campaign_id}`
+
+Requires the `campaigns:write` scope.
+
+```bash cURL
+curl -X PATCH "https://app.fovun.com/api/v1/accounts/1/campaigns/{campaign_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "campaign": {
+    "description": "Renamed by the docs harness"
+  }
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "id": 3,
+  "title": "Docs campaign example",
+  "description": "Renamed by the docs harness",
+  "account_id": 2,
+  "inbox": {
+    "id": 43,
+    "avatar_url": "",
+    "channel_id": 8,
+    "name": "Docs widget example",
+    "channel_type": "Channel::WebWidget",
+    "contact_link": null,
+    "greeting_enabled": false,
+    "greeting_message": null,
+    "working_hours_enabled": false,
+    "enable_email_collect": true,
+    "csat_survey_enabled": false,
+    "csat_config": {},
+    "enable_auto_assignment": true,
+    "auto_assignment_config": {},
+    "out_of_office_message": null,
+    "working_hours": [
+      {
+        "day_of_week": 0,
+        "closed_all_day": true,
+        "open_hour": null,
+        "open_minutes": null,
+        "close_hour": null,
+        "close_minutes": null,
+        "open_all_day": false
+      },
+      {
+        "day_of_week": 1,
+        "closed_all_day": false,
+        "open_hour": 9,
+        "open_minutes": 0,
+        "close_hour": 17,
+        "close_minutes": 0,
+        "open_all_day": false
+      },
+      {
+        "day_of_week": 2,
+        "closed_all_day": false,
+        "open_hour": 9,
+        "open_minutes": 0,
+        "close_hour": 17,
+        "close_minutes": 0,
+        "open_all_day": false
+      },
+      {
+        "day_of_week": 3,
+        "closed_all_day": false,
+        "open_hour": 9,
+        "open_minutes": 0,
+        "close_hour": 17,
+        
+… truncated
+```
+
+## Create an SLA policy
+
+`POST /api/v1/accounts/{account_id}/sla_policies`
+
+Requires the `sla:write` scope.
+
+```bash cURL
+curl -X POST "https://app.fovun.com/api/v1/accounts/1/sla_policies" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "sla_policy": {
+    "name": "Docs SLA example",
+    "description": "Written by the docs harness",
+    "first_response_time_threshold": 3600,
+    "next_response_time_threshold": 7200,
+    "resolution_time_threshold": 86400,
+    "only_during_business_hours": false
+  }
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "payload": {
+    "id": 4,
+    "name": "Docs SLA example",
+    "description": "Written by the docs harness",
+    "first_response_time_threshold": 3600.0,
+    "next_response_time_threshold": 7200.0,
+    "resolution_time_threshold": 86400.0,
+    "only_during_business_hours": false
+  }
+}
+```
+
+## List SLA policies
+
+`GET /api/v1/accounts/{account_id}/sla_policies`
+
+Requires the `sla:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/sla_policies" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "payload": [
+    {
+      "id": 1,
+      "name": "Docs SLA example",
+      "description": "Written by the docs harness",
+      "first_response_time_threshold": 3600.0,
+      "next_response_time_threshold": 7200.0,
+      "resolution_time_threshold": 86400.0,
+      "only_during_business_hours": false
+    },
+    {
+      "id": 4,
+      "name": "Docs SLA example",
+      "description": "Written by the docs harness",
+      "first_response_time_threshold": 3600.0,
+      "next_response_time_threshold": 7200.0,
+      "resolution_time_threshold": 86400.0,
+      "only_during_business_hours": false
+    }
+  ]
+}
+```
+
+## Show an SLA policy
+
+`GET /api/v1/accounts/{account_id}/sla_policies/{sla_policy_id}`
+
+Requires the `sla:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/sla_policies/{sla_policy_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "payload": {
+    "id": 4,
+    "name": "Docs SLA example",
+    "description": "Written by the docs harness",
+    "first_response_time_threshold": 3600.0,
+    "next_response_time_threshold": 7200.0,
+    "resolution_time_threshold": 86400.0,
+    "only_during_business_hours": false
+  }
+}
+```
+
+## Update an SLA policy
+
+`PATCH /api/v1/accounts/{account_id}/sla_policies/{sla_policy_id}`
+
+Requires the `sla:write` scope.
+
+```bash cURL
+curl -X PATCH "https://app.fovun.com/api/v1/accounts/1/sla_policies/{sla_policy_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "sla_policy": {
+    "description": "Renamed by the docs harness"
+  }
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "payload": {
+    "id": 4,
+    "name": "Docs SLA example",
+    "description": "Renamed by the docs harness",
+    "first_response_time_threshold": 3600.0,
+    "next_response_time_threshold": 7200.0,
+    "resolution_time_threshold": 86400.0,
+    "only_during_business_hours": false
+  }
+}
+```
+
+## Delete an SLA policy
+
+`DELETE /api/v1/accounts/{account_id}/sla_policies/{sla_policy_id}`
+
+Requires the `sla:write` scope.
+
+```bash cURL
+curl -X DELETE "https://app.fovun.com/api/v1/accounts/1/sla_policies/{sla_policy_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200` with no body.
+
+## Delete a campaign
+
+`DELETE /api/v1/accounts/{account_id}/campaigns/{campaign_id}`
+
+Requires the `campaigns:write` scope.
+
+```bash cURL
+curl -X DELETE "https://app.fovun.com/api/v1/accounts/1/campaigns/{campaign_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200` with no body.
+
+

@@ -1,0 +1,33 @@
+---
+title: "Cursor"
+description: "Connect Fovun to Cursor and work your inbox from your editor."
+---
+
+Add Fovun to Cursor's MCP config.
+
+<Steps>
+  <Step title="Add the server">
+    Put this in `~/.cursor/mcp.json`, next to any servers you already have. Use
+    `.cursor/mcp.json` in a project folder to add it to that project only.
+
+    ```json
+    {
+      "mcpServers": {
+        "fovun": {
+          "url": "https://mcp.fovun.com/mcp"
+        }
+      }
+    }
+    ```
+
+    No token. Cursor handles the OAuth exchange.
+  </Step>
+  <Step title="Connect your Fovun account">
+    The first time Cursor uses Fovun, approve access in your browser.
+  </Step>
+  <Step title="Ask for something">
+    ```text
+    List the open Fovun conversations in the support inbox.
+    ```
+  </Step>
+</Steps>

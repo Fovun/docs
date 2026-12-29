@@ -1,0 +1,769 @@
+---
+title: "Platform"
+description: "The account itself and the machinery around it."
+---
+
+Replace `{account_id}` with your account id, and send your key in the `api_access_token` header.
+
+## Show the account
+
+`GET /api/v1/accounts/{account_id}`
+
+Requires the `accounts:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "settings": {},
+  "created_at": "2026-08-31T03:25:22.337Z",
+  "custom_attributes": {
+    "plan_name": "Free",
+    "subscribed_quantity": null,
+    "subscription_status": "active",
+    "subscription_ends_on": null
+  },
+  "domain": null,
+  "features": {
+    "inbound_emails": true,
+    "channel_email": true,
+    "channel_facebook": true,
+    "ip_lookup": true,
+    "help_center": true,
+    "agent_bots": true,
+    "macros": true,
+    "agent_management": true,
+    "team_management": true,
+    "inbox_management": true,
+    "labels": true,
+    "custom_attributes": true,
+    "automations": true,
+    "canned_responses": true,
+    "integrations": true,
+    "voice_recorder": true,
+    "channel_website": true,
+    "campaigns": true,
+    "reports": true,
+    "crm": true,
+    "auto_resolve_conversations": true,
+    "audit_logs": true,
+    "sla": true,
+    "help_center_embedding_search": true,
+    "captain_integration": true,
+    "custom_roles": true,
+    "channel_instagram": true,
+    "channel_voice": true,
+    "captain_integration_v2": true,
+    "whatsapp_embedded_signup": true,
+    "assignment_v2": true,
+    "ai_voice": true
+  },
+  "id": 2,
+  "locale": "en",
+  "name": "Acme Org",
+  "support_email": "Vowchat <accounts@vowchat.ai>",
+  "status": "active",
+  "cache_keys": {
+    "label": "1797958333",
+    "inbox": "1797958366",
+    "team": "1797958333"
+  },
+  "latest_chatwoot_version": null,
+… truncated
+```
+
+## Create a webhook
+
+`POST /api/v1/accounts/{account_id}/webhooks`
+
+Requires the `webhooks:write` scope.
+
+```bash cURL
+curl -X POST "https://app.fovun.com/api/v1/accounts/1/webhooks" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "webhook": {
+    "url": "https://example.com/hooks/example",
+    "subscriptions": [
+      "conversation_created",
+      "message_created"
+    ]
+  }
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "payload": {
+    "webhook": {
+      "id": 5,
+      "url": "https://example.com/hooks/example",
+      "account_id": 2,
+      "subscriptions": [
+        "conversation_created",
+        "message_created"
+      ]
+    }
+  }
+}
+```
+
+## List webhooks
+
+`GET /api/v1/accounts/{account_id}/webhooks`
+
+Requires the `webhooks:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/webhooks" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "payload": {
+    "webhooks": [
+      {
+        "id": 5,
+        "url": "https://example.com/hooks/example",
+        "account_id": 2,
+        "subscriptions": [
+          "conversation_created",
+          "message_created"
+        ]
+      }
+    ]
+  }
+}
+```
+
+## Update a webhook
+
+`PATCH /api/v1/accounts/{account_id}/webhooks/{webhook_id}`
+
+Requires the `webhooks:write` scope.
+
+```bash cURL
+curl -X PATCH "https://app.fovun.com/api/v1/accounts/1/webhooks/{webhook_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "webhook": {
+    "subscriptions": [
+      "conversation_created"
+    ]
+  }
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "payload": {
+    "webhook": {
+      "id": 5,
+      "url": "https://example.com/hooks/example",
+      "account_id": 2,
+      "subscriptions": [
+        "conversation_created"
+      ]
+    }
+  }
+}
+```
+
+## Create a dashboard app
+
+`POST /api/v1/accounts/{account_id}/dashboard_apps`
+
+Requires the `dashboard_apps:write` scope.
+
+```bash cURL
+curl -X POST "https://app.fovun.com/api/v1/accounts/1/dashboard_apps" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "dashboard_app": {
+    "title": "Docs app example",
+    "content": [
+      {
+        "url": "https://example.com/panel",
+        "type": "frame"
+      }
+    ]
+  }
+}'
+```
+
+Returns `500`:
+
+```json Response
+"<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"turbo-visit-control\" content=\"reload\">\n  <title>"
+```
+
+## List dashboard apps
+
+`GET /api/v1/accounts/{account_id}/dashboard_apps`
+
+Requires the `dashboard_apps:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/dashboard_apps" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200` with no body.
+
+## Show a dashboard app
+
+`GET /api/v1/accounts/{account_id}/dashboard_apps/{dashboard_app_id}`
+
+Requires the `dashboard_apps:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/dashboard_apps/{dashboard_app_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `` with no body.
+
+## Update a dashboard app
+
+`PATCH /api/v1/accounts/{account_id}/dashboard_apps/{dashboard_app_id}`
+
+Requires the `dashboard_apps:write` scope.
+
+```bash cURL
+curl -X PATCH "https://app.fovun.com/api/v1/accounts/1/dashboard_apps/{dashboard_app_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `` with no body.
+
+## Create a saved filter
+
+`POST /api/v1/accounts/{account_id}/custom_filters`
+
+Requires the `search:write` scope.
+
+```bash cURL
+curl -X POST "https://app.fovun.com/api/v1/accounts/1/custom_filters" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "custom_filter": {
+    "name": "Docs filter example",
+    "filter_type": "conversation",
+    "query": {
+      "payload": [
+        {
+          "attribute_key": "status",
+          "filter_operator": "equal_to",
+          "values": [
+            "open"
+          ],
+          "query_operator": null
+        }
+      ]
+    }
+  }
+}'
+```
+
+Returns `422`:
+
+```json Response
+{
+  "message": "User must exist",
+  "attributes": [
+    "user"
+  ]
+}
+```
+
+## List saved filters
+
+`GET /api/v1/accounts/{account_id}/custom_filters?filter_type=conversation`
+
+Requires the `search:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/custom_filters?filter_type=conversation" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200` with no body.
+
+## Show a saved filter
+
+`GET /api/v1/accounts/{account_id}/custom_filters/{custom_filter_id}`
+
+Requires the `search:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/custom_filters/{custom_filter_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `` with no body.
+
+## Create an agent bot
+
+`POST /api/v1/accounts/{account_id}/agent_bots`
+
+Requires the `agents:write` scope.
+
+```bash cURL
+curl -X POST "https://app.fovun.com/api/v1/accounts/1/agent_bots" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "name": "Docs bot example",
+  "description": "Written by the docs harness",
+  "outgoing_url": "https://example.com/bot",
+  "bot_type": "webhook"
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "id": 4,
+  "name": "Docs bot example",
+  "description": "Written by the docs harness",
+  "thumbnail": "",
+  "outgoing_url": "https://example.com/bot",
+  "bot_type": "webhook",
+  "bot_config": {},
+  "account_id": 2,
+  "access_token": "<your access token>",
+  "system_bot": false
+}
+```
+
+## List agent bots
+
+`GET /api/v1/accounts/{account_id}/agent_bots`
+
+Requires the `agents:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/agent_bots" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+[
+  {
+    "id": 4,
+    "name": "Docs bot example",
+    "description": "Written by the docs harness",
+    "thumbnail": "",
+    "outgoing_url": "https://example.com/bot",
+    "bot_type": "webhook",
+    "bot_config": {},
+    "account_id": 2,
+    "access_token": "<your access token>",
+    "system_bot": false
+  }
+]
+```
+
+## Show an agent bot
+
+`GET /api/v1/accounts/{account_id}/agent_bots/{agent_bot_id}`
+
+Requires the `agents:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/agent_bots/{agent_bot_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "id": 4,
+  "name": "Docs bot example",
+  "description": "Written by the docs harness",
+  "thumbnail": "",
+  "outgoing_url": "https://example.com/bot",
+  "bot_type": "webhook",
+  "bot_config": {},
+  "account_id": 2,
+  "access_token": "<your access token>",
+  "system_bot": false
+}
+```
+
+## List audit logs
+
+`GET /api/v1/accounts/{account_id}/audit_logs`
+
+Requires the `audit_logs:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/audit_logs" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "per_page": 15,
+  "total_entries": 62,
+  "current_page": 1,
+  "audit_logs": [
+    {
+      "id": 1091,
+      "auditable_id": 5,
+      "auditable_type": "Webhook",
+      "auditable": null,
+      "associated_id": 2,
+      "associated_type": "Account",
+      "user_id": null,
+      "user_type": null,
+      "username": null,
+      "action": "update",
+      "audited_changes": {
+        "subscriptions": [
+          [
+            "conversation_created",
+            "message_created"
+          ],
+          [
+            "conversation_created"
+          ]
+        ]
+      },
+      "version": 2,
+      "comment": null,
+      "request_uuid": "99a79c85-57f3-4322-97be-6a71c7d7bf7f",
+      "created_at": 1797958366,
+      "remote_address": "::1"
+    },
+    {
+      "id": 1090,
+      "auditable_id": 5,
+      "auditable_type": "Webhook",
+      "auditable": null,
+      "associated_id": 2,
+      "associated_type": "Account",
+      "user_id": null,
+      "user_type": null,
+      "username": null,
+      "action": "create",
+      "audited_changes": {
+        "url": "https://example.com/hooks/example",
+        "inbox_id": null,
+        "account_id": 2,
+        "webhook_type": 0,
+        "subscriptions": [
+          "conversation_created",
+          "message_created"
+        ],
+        "developer_app_id": null
+      },
+      "version": 1,
+      "comment": null,
+      "request_uuid": "bca119a4-7bad-48ca
+… truncated
+```
+
+## List notifications
+
+`GET /api/v1/accounts/{account_id}/notifications`
+
+Requires the `notifications:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/notifications" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `500`:
+
+```json Response
+"<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"turbo-visit-control\" content=\"reload\">\n  <title>"
+```
+
+## Unread notification count
+
+`GET /api/v1/accounts/{account_id}/notifications/unread_count`
+
+Requires the `notifications:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/notifications/unread_count" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `500`:
+
+```json Response
+"<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"turbo-visit-control\" content=\"reload\">\n  <title>"
+```
+
+## List integration apps
+
+`GET /api/v1/accounts/{account_id}/integrations/apps`
+
+Requires the `integrations:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/integrations/apps" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "payload": [
+    {
+      "id": "webhook",
+      "name": "Webhooks",
+      "description": "Webhook events provide real-time updates about activities in your Fovun account. You can subscribe to your preferred events, and Fovun will send you HTTP callbacks with the updates.",
+      "short_description": "Translation missing: en.integration_apps.webhooks.short_description",
+      "enabled": true,
+      "hooks": []
+    },
+    {
+      "id": "dashboard_apps",
+      "name": "Dashboard Apps",
+      "description": "Dashboard Apps allow you to create and embed applications that display user information, orders, or payment history, providing more context to your customer support agents.",
+      "short_description": "Translation missing: en.integration_apps.dashboard_apps.short_description",
+      "enabled": false,
+      "hooks": []
+    },
+    {
+      "id": "slack",
+      "name": "Slack",
+      "description": "Integrate Fovun with Slack to keep your team in sync. This integration allows you to receive notifications for new conversations and respond to them directly within Slack's interface.",
+      "short_description": "Receive notifications and respond to conversations directly in Slack.",
+      "enabled": false,
+      "hooks": []
+    },
+    {
+      "id": "google_translate",
+      "name": "Google Translate",
+      "description": "Integrate Google Translate to help agents easily translat
+… truncated
+```
+
+## Search everything
+
+`GET /api/v1/accounts/{account_id}/search?q=docs`
+
+Requires the `search:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/search?q=docs" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `500`:
+
+```json Response
+"<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"turbo-visit-control\" content=\"reload\">\n  <title>"
+```
+
+## Search contacts
+
+`GET /api/v1/accounts/{account_id}/search/contacts?q=docs`
+
+Requires the `search:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/search/contacts?q=docs" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "payload": {
+    "contacts": []
+  }
+}
+```
+
+## Search conversations
+
+`GET /api/v1/accounts/{account_id}/search/conversations?q=docs`
+
+Requires the `search:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/search/conversations?q=docs" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `500`:
+
+```json Response
+"<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"turbo-visit-control\" content=\"reload\">\n  <title>"
+```
+
+## Search messages
+
+`GET /api/v1/accounts/{account_id}/search/messages?q=docs`
+
+Requires the `search:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/search/messages?q=docs" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `500`:
+
+```json Response
+"<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"turbo-visit-control\" content=\"reload\">\n  <title>"
+```
+
+## Account report summary
+
+`GET /api/v2/accounts/{account_id}/reports/summary?metric=conversations_count&type=account&since=2026-12-15&until=2026-12-22`
+
+Requires the `reports:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v2/accounts/1/reports/summary?metric=conversations_count&type=account&since=2026-12-15&until=2026-12-22" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `500`:
+
+```json Response
+"<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"turbo-visit-control\" content=\"reload\">\n  <title>"
+```
+
+## Conversation report
+
+`GET /api/v2/accounts/{account_id}/reports/conversations?type=account&since=2026-12-15&until=2026-12-22`
+
+Requires the `reports:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v2/accounts/1/reports/conversations?type=account&since=2026-12-15&until=2026-12-22" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `500`:
+
+```json Response
+"<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"turbo-visit-control\" content=\"reload\">\n  <title>"
+```
+
+## Agent report
+
+`GET /api/v2/accounts/{account_id}/reports/agents`
+
+Requires the `reports:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v2/accounts/1/reports/agents" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `500`:
+
+```json Response
+"<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"turbo-visit-control\" content=\"reload\">\n  <title>"
+```
+
+## Delete an agent bot
+
+`DELETE /api/v1/accounts/{account_id}/agent_bots/{agent_bot_id}`
+
+Requires the `agents:write` scope.
+
+```bash cURL
+curl -X DELETE "https://app.fovun.com/api/v1/accounts/1/agent_bots/{agent_bot_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200` with no body.
+
+## Delete a saved filter
+
+`DELETE /api/v1/accounts/{account_id}/custom_filters/{custom_filter_id}`
+
+Requires the `search:write` scope.
+
+```bash cURL
+curl -X DELETE "https://app.fovun.com/api/v1/accounts/1/custom_filters/{custom_filter_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `` with no body.
+
+## Delete a dashboard app
+
+`DELETE /api/v1/accounts/{account_id}/dashboard_apps/{dashboard_app_id}`
+
+Requires the `dashboard_apps:write` scope.
+
+```bash cURL
+curl -X DELETE "https://app.fovun.com/api/v1/accounts/1/dashboard_apps/{dashboard_app_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `` with no body.
+
+## Delete a webhook
+
+`DELETE /api/v1/accounts/{account_id}/webhooks/{webhook_id}`
+
+Requires the `webhooks:write` scope.
+
+```bash cURL
+curl -X DELETE "https://app.fovun.com/api/v1/accounts/1/webhooks/{webhook_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200` with no body.
+
+

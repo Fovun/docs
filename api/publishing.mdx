@@ -1,0 +1,329 @@
+---
+title: "Publishing"
+description: "Scheduling posts to connected social accounts, and the media that goes with them."
+---
+
+Replace `{account_id}` with your account id, and send your key in the `api_access_token` header.
+
+## List connected social accounts
+
+`GET /api/v1/accounts/{account_id}/posting/integrations`
+
+Requires the `social_accounts:read` scope.
+
+<Note>
+  Each entry carries the `integration_id` the post endpoints expect.
+</Note>
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/posting/integrations" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+[
+  {
+    "id": "example-integration-id",
+    "name": "Example Account",
+    "identifier": "facebook",
+    "picture": "https://example.com/avatar.png",
+    "disabled": false,
+    "profile": "example",
+    "customer": null
+  },
+  {
+    "id": "example-integration-id",
+    "name": "Example Account",
+    "identifier": "linkedin-page",
+    "picture": "https://example.com/avatar.png",
+    "disabled": false,
+    "profile": "example"
+  },
+  {
+    "id": "example-integration-id",
+    "name": "Example Account",
+    "identifier": "linkedin-page",
+    "picture": "https://example.com/avatar.png",
+    "disabled": false,
+    "profile": "example",
+    "customer": null
+  },
+  {
+    "id": "example-integration-id",
+    "name": "Example Account",
+    "identifier": "instagram-standalone",
+    "picture": "https://example.com/avatar.png",
+    "disabled": false,
+    "profile": "example",
+    "customer": null
+  },
+  {
+    "id": "example-integration-id",
+    "name": "Example Account",
+    "identifier": "linkedin",
+    "picture": "https://example.com/avatar.png",
+    "disabled": false,
+    "profile": "example",
+    "customer": null
+  },
+  {
+    "id": "example-integration-id",
+    "name": "Example Account",
+    "identifier": "linkedin",
+    "picture": "https://example.com/avatar.png",
+    "disabled": false,
+    "profile": "example"
+  }
+]
+```
+
+## Check a connection is live
+
+`GET /api/v1/accounts/{account_id}/posting/integrations/is_connected`
+
+Requires the `social_accounts:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/posting/integrations/is_connected" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "connected": true
+}
+```
+
+## List posts
+
+`GET /api/v1/accounts/{account_id}/posting/posts?startDate=2026-11-23&endDate=2027-01-22`
+
+Requires the `posts:read` scope.
+
+<Note>
+  `startDate` and `endDate` are both required, and are ISO dates. A post is returned when its scheduled time falls inside the range, so a window that reaches into the future is needed to see anything still queued.
+</Note>
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/posting/posts?startDate=2026-11-23&endDate=2027-01-22" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "posts": [
+    {
+      "id": "example-post-id",
+      "content": "<p>Hello from the API</p>",
+      "image": "[]",
+      "publishDate": "2026-12-21T13:13:00.000Z",
+      "releaseURL": "https://example.com/posts/example",
+      "submittedForOrganizationId": null,
+      "submittedForOrderId": null,
+      "state": "PUBLISHED",
+      "error": null,
+      "intervalInDays": null,
+      "group": "example-group-id",
+      "tags": [],
+      "createdBy": {
+        "id": "example-post-id",
+        "name": "Example Account"
+      },
+      "createdViaApp": null,
+      "integration": {
+        "id": "example-post-id",
+        "providerIdentifier": "facebook",
+        "name": "Example Account",
+        "picture": "https://example.com/avatar.png"
+      }
+    },
+    {
+      "id": "example-post-id",
+      "content": "<p>Hello from the API</p>",
+      "image": "[{\"id\":\"c4015b1b-bd46-4ad7-8e90-7aa84c466919\",\"path\":\"https://sherman-area-kijiji-fourth.trycloudflare.com/uploads/2026/12/21/5210f758208110b5dcff501524d25556c1.mp4\",\"alt\":null,\"thumbnail\":null}]",
+      "publishDate": "2026-12-21T16:53:00.000Z",
+      "releaseURL": "https://example.com/posts/example",
+      "submittedForOrganizationId": null,
+      "submittedForOrderId": null,
+      "state": "PUBLISHED",
+      "error": null,
+      "intervalInDays": null,
+      "group": "example-group-id",
+      "tags": [],
+      "createdBy
+… truncated
+```
+
+## Find the next free slot
+
+`GET /api/v1/accounts/{account_id}/posting/posts/find_slot/{integration_id}`
+
+Requires the `posts:read` scope.
+
+<Note>
+  Returns when that account is next free, so a queue does not stack two posts on top of each other.
+</Note>
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/posting/posts/find_slot/{integration_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "date": "2026-12-23T06:40:00"
+}
+```
+
+<Note>
+  This section is documented from the API rather than recorded against it. Creating a post can publish to
+  a real connected account, so the harness that produces the other reference pages does not call it.
+</Note>
+
+Publishing is handled by a separate Fovun service, reached through your account under `/posting`. The
+account has to be connected to it before any of these answer.
+
+The body that creating a post accepts is large and most of what makes a post behave differently per
+channel sits in one `settings` object. The field by field breakdown, the per channel settings for
+Instagram, Facebook and the rest, and how to attach a comment to DM funnel while the post is being
+created are on [Post payloads](/post-payloads).
+
+## Posts
+
+The four reads above are recorded against a live account, so they carry real requests and responses.
+The rest of this section is documented from the API, because calling them would publish, change or
+delete something on a real connected account.
+
+### Schedule a post
+
+`POST /api/v1/accounts/{account_id}/posting/posts`
+
+Requires the `posts:write` scope.
+
+<Warning>
+  This publishes. Depending on the date you give it, the post can go out to a real audience immediately
+  and cannot be recalled. Test against an account you own.
+</Warning>
+
+### Delete a post
+
+`DELETE /api/v1/accounts/{account_id}/posting/posts/{post_id}`
+
+Requires the `posts:write` scope. Deleting is by group. The post is looked up, its group is read, and
+the whole group goes, so passing any post id in a group removes all of it. It drops the post from Fovun
+only and does not retract anything already published on the platform.
+
+### Read one post
+
+`GET /api/v1/accounts/{account_id}/posting/posts/{post_id}`
+
+Requires the `posts:read` scope. Answers `404` for an id that belongs to another account, the same as
+one that does not exist, because the difference would say whether an id is real.
+
+### Posts with no content yet
+
+`GET /api/v1/accounts/{account_id}/posting/posts/missing_content`
+
+Requires the `posts:read` scope. Queued posts whose content is still empty. A post can reach the queue
+as a placeholder for a slot and would fail at send time, so this is what to poll before the slot comes
+round.
+
+### Post statistics
+
+`GET /api/v1/accounts/{account_id}/posting/posts/{post_id}/statistics`
+
+Requires the `posts:read` scope. What the platform reports for a post after it has gone out.
+
+### Reschedule a post
+
+`PUT /api/v1/accounts/{account_id}/posting/posts/{post_id}/date`
+
+Requires the `posts:write` scope. Body is `date`, an ISO 8601 string. The queued job moves with the
+post, so it goes out at the new time rather than the old one.
+
+### Change a post's state
+
+`PUT /api/v1/accounts/{account_id}/posting/posts/{post_id}/status`
+
+Requires the `posts:write` scope. Body is `state`, one of `QUEUE`, `PUBLISHED`, `ERROR` or `DRAFT`.
+The queued job follows the state: a post taken out of `QUEUE` will not fire, and one put back into
+`QUEUE` is scheduled again for its publish date.
+
+### Replace a post's settings
+
+`PUT /api/v1/accounts/{account_id}/posting/posts/{post_id}/settings`
+
+Requires the `posts:write` scope. The whole body is the settings object and it replaces what was there
+rather than merging, so read the post first and send back everything you mean to keep, including
+`commentToDm`.
+
+### Replace a post's attachments
+
+`PUT /api/v1/accounts/{account_id}/posting/posts/{post_id}/attachments`
+
+Requires the `posts:write` scope. Body is `image`, an array of media objects.
+
+### Record the platform's own post id
+
+`PUT /api/v1/accounts/{account_id}/posting/posts/{post_id}/release_id`
+
+Requires the `posts:write` scope. Body is `releaseId` and an optional `releaseURL`. Leaving `releaseURL`
+out keeps the one already stored.
+
+## Analytics and notifications
+
+### Channel analytics
+
+`GET /api/v1/accounts/{account_id}/posting/analytics/{integration_id}`
+
+Requires the `social_accounts:read` scope, because the figures are about a connected account rather than
+about a post. Takes an optional `date` to narrow the window.
+
+### Publishing notifications
+
+`GET /api/v1/accounts/{account_id}/posting/notifications`
+
+Requires the `posts:read` scope. `since`, an ISO 8601 date, is required, and `integrationId` narrows it
+to one channel. Scoped to the account rather than to a person: the dashboard works out what has been
+seen from a user's unread marker, and a key has nobody behind it to read one from.
+
+## Media
+
+### Upload a file
+
+`POST /api/v1/accounts/{account_id}/posting/uploads`
+
+Requires the `uploads:write` scope. Send the file as multipart form data.
+
+### Upload from a URL
+
+`POST /api/v1/accounts/{account_id}/posting/uploads/from_url`
+
+Requires the `uploads:write` scope. Fovun fetches the file rather than you relaying the bytes.
+
+### List uploaded media
+
+`GET /api/v1/accounts/{account_id}/posting/media`
+
+Requires the `uploads:read` scope, the same resource that created the files. Takes `page` and an
+optional `folderId`. Reuse an `id` and `path` from here instead of uploading the same file again.
+
+### Video
+
+`POST /api/v1/accounts/{account_id}/posting/videos` and
+`POST /api/v1/accounts/{account_id}/posting/videos/function`
+
+Both require the `videos:write` scope.
+

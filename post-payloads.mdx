@@ -1,0 +1,228 @@
+---
+title: "Post payloads"
+description: "The full body that POST /posting/posts accepts, the per channel settings each platform reads, and how to attach a comment to DM funnel while the post is being created."
+---
+
+The publishing endpoints proxy one request shape for every channel. A post is a
+date, a type and a list of per channel entries, and almost everything that makes
+a post behave differently on Instagram than on LinkedIn lives in one `settings`
+object inside each entry.
+
+This page documents that body field by field. The endpoint reference covers the
+paths and responses.
+
+<Note>
+Publishing calls are authenticated with the account's own publishing key, not
+with your developer app key. See [Authentication](/authentication).
+</Note>
+
+## The request
+
+```json
+POST /api/v1/accounts/{account_id}/posting/posts
+
+{
+  "type": "schedule",
+  "date": "2026-12-24T09:00:00.000Z",
+  "shortLink": false,
+  "tags": [],
+  "posts": [
+    {
+      "integration": { "id": "clx8f2k900001abcd1234efgh" },
+      "value": [
+        {
+          "content": "<p>Doors open at nine.</p>",
+          "image": [
+            {
+              "id": "clx8f3m100002abcd5678ijkl",
+              "path": "https://media.example.com/uploads/door.jpg"
+            }
+          ]
+        }
+      ],
+      "settings": {
+        "__type": "instagram",
+        "post_type": "post"
+      }
+    }
+  ]
+}
+```
+
+## Top level fields
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `type` | `draft`, `schedule` or `now` | yes | `now` publishes immediately. `draft` saves without a channel, so `posts` may be empty. |
+| `date` | ISO 8601 string | yes | When the post goes out. Required even for `now`, where it records the time. |
+| `shortLink` | boolean | yes | Rewrites links in the content through the shortener. |
+| `tags` | array | yes | May be empty. Each entry is an object with `value` and `label`. |
+| `posts` | array | yes unless `type` is `draft` | One entry per channel. At least one entry. |
+| `order` | string | no | Groups this post with an existing one. |
+| `inter` | number | no | Minutes between the entries of a thread. |
+
+## One entry in `posts`
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `integration.id` | string | yes | The channel id from `GET /posting/integrations`. |
+| `value` | array | yes | At least one item. More than one makes a thread on the platforms that support it. |
+| `value[].content` | HTML string | yes | Sanitised on arrival. Plain text is accepted. |
+| `value[].image` | array | yes | May be empty. Each item is a media object. |
+| `value[].id` | string | no | Set only when editing an existing item. |
+| `group` | string | no | Ties several channels into one logical post. |
+| `settings` | object | yes | Per channel, keyed by `__type`. |
+
+### Media objects
+
+`image` entries are not raw URLs. Upload first with `POST /posting/uploads` or
+`POST /posting/uploads/from_url`, then pass back what the upload returned.
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `id` | string | yes |
+| `path` | URL string | yes |
+| `alt` | string | no |
+| `thumbnail` | URL string | no |
+
+## Per channel settings
+
+Every entry carries a `settings` object and the `__type` inside it selects which
+shape is validated. Sending the wrong `__type` for the channel fails validation
+rather than being ignored.
+
+These accept no fields beyond `__type`: `threads`, `mastodon`, `bluesky`,
+`telegram`, `nostr`, `vk`.
+
+### Instagram
+
+`__type` is `instagram` for a channel connected through Facebook, or
+`instagram-standalone` for a direct login.
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `post_type` | `post` or `story` | yes | Instagram is the one platform where this is required. |
+| `collaborators` | array | no | Each item is an object with `label`, the handle to invite. |
+| `thumbnail` | media object | no | Reel cover. Instagram prefers it over a video frame. Stories have no cover. |
+
+### Facebook
+
+`__type` is `facebook`.
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `post_type` | `post` or `story` | no | Absent means a feed post. Optional on purpose, so posts scheduled before stories existed still validate. |
+| `url` | URL string | no | A link to attach to the post. |
+| `thumbnail` | media object | no | Video cover. Set after upload through the video's thumbnails edge, so it is ignored for photo and text posts. |
+
+### The others
+
+| `__type` | Fields it reads |
+| --- | --- |
+| `x` | `who_can_reply_post`, `community` |
+| `linkedin`, `linkedin-page` | `post_as_images_carousel` |
+| `tiktok` | `title`, `privacy_level`, `duet`, `stitch`, `comment`, `autoAddMusic`, `brand_content_toggle`, `brand_organic_toggle`, `video_made_with_ai`, `content_posting_method` |
+| `youtube` | `title`, `type`, `tags`, `selfDeclaredMadeForKids`, `thumbnail` |
+| `reddit` | `subreddit`, each with `title`, `type`, `url`, `flair`, `is_flair_required` |
+| `pinterest` | `title`, `link`, `board`, `dominant_color` |
+| `discord`, `slack` | `channel` |
+| `gmb` | `topicType`, `callToActionType`, `callToActionUrl`, and the `event` and `offer` fields |
+| `wordpress` | `title`, `type`, `main_image` |
+| `medium`, `devto`, `hashnode` | Publication and tag fields per platform |
+| `dribbble`, `lemmy`, `listmonk`, `wrapcast` | Platform specific, see the channel's own settings |
+
+## Attaching a comment to DM funnel
+
+A comment to DM funnel is set up inside the post that it belongs to, not through
+a separate call. Put a `commentToDm` object in that entry's `settings`.
+
+```json
+"settings": {
+  "__type": "instagram",
+  "post_type": "post",
+  "commentToDm": {
+    "active": true,
+    "templateId": "41",
+    "keyword": "doors",
+    "commentReply": "Sent you a message.",
+    "followersOnly": false
+  }
+}
+```
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `active` | boolean | yes | Anything other than true skips the funnel entirely. |
+| `templateId` | string or number | yes | The response template to send. Coerced to a number. |
+| `keyword` | string | no | Only comments containing it trigger the DM. Every comment triggers it when absent. |
+| `commentReply` | string | no | Posted as a public reply to the comment. |
+| `followersOnly` | boolean | no | Gates the DM on the commenter following the account. |
+
+Four rules decide whether the funnel is built at all.
+
+<Warning>
+The funnel is created when the post goes live, not when you create it. It keys
+on the platform's own post id, which does not exist until publication. A create
+call that returns 200 has queued the funnel rather than built it.
+</Warning>
+
+- Only `facebook`, `instagram` and `instagram-standalone` support it. The field
+  is ignored on every other channel.
+- A `post_type` of `story` is excluded. Stories carry no comments.
+- `followersOnly` applies on Instagram only. Facebook has no follower lookup for
+  a commenter, so the flag is dropped rather than honoured.
+- If the funnel cannot be built, the post still publishes and the account gets
+  an in app notification saying the automation was not created. Opening the post
+  and saving it again retries it.
+
+## Finding a slot
+
+`GET /posting/posts/find_slot/{integration_id}` returns the next free time in
+that channel's schedule, which is the value to put in `date` when you want the
+post to follow the account's own posting plan rather than a time you picked.
+
+## Reading a post back
+
+`GET /posting/posts/{id}` returns one post. `GET /posting/posts/{id}/statistics`
+returns what the platform reports for it after publication.
+
+`GET /posting/posts/missing_content` lists queued posts whose content is still
+empty. A post can reach the queue as a placeholder for a slot and would fail at
+send time, so this is what to poll before those slots come round.
+
+## Changing a post after it is created
+
+| Operation | Call |
+| --- | --- |
+| Move it to another time | `PUT /posting/posts/{id}/date` with `date` |
+| Change its state | `PUT /posting/posts/{id}/status` with `state` |
+| Replace its attachments | `PUT /posting/posts/{id}/attachments` with `image` |
+| Replace its settings | `PUT /posting/posts/{id}/settings` with the settings object |
+| Record the platform's own id | `PUT /posting/posts/{id}/release_id` with `releaseId` and an optional `releaseURL` |
+
+`state` is one of `QUEUE`, `PUBLISHED`, `ERROR` or `DRAFT`. Changing it moves the
+queued job with it, so a post taken out of `QUEUE` will not fire at its old time
+and one put back into `QUEUE` is scheduled again for its publish date.
+
+<Warning>
+The settings call is a replacement, not a merge. Sending one key replaces the
+whole object, so read the post first and send back everything you want to keep,
+`commentToDm` included.
+</Warning>
+
+Deleting is still by group. `DELETE /posting/posts/{id}` looks the post up, reads
+its group and removes the whole group, so passing any post id in a group deletes
+all of it. It removes the post from Fovun only. Anything already published stays
+up on the platform.
+
+## Analytics, notifications and media
+
+| Call | Returns |
+| --- | --- |
+| `GET /posting/analytics/{integration_id}` | What the platform reports for one connected channel. Takes an optional `date`. |
+| `GET /posting/notifications?since=` | Publishing notifications for the account from a date. `since` is required and takes an optional `integrationId`. |
+| `GET /posting/media?page=` | The media already uploaded, so an `id` and `path` can be reused instead of uploading the same file again. |
+
+Notifications are scoped to the account rather than to a person. The dashboard's
+own list works out what has been seen from a user's unread marker, and a key has
+nobody behind it to read one from.

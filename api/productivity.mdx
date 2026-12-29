@@ -1,0 +1,816 @@
+---
+title: "Productivity"
+description: "Labels, canned responses, macros, automation rules and custom attributes."
+---
+
+Replace `{account_id}` with your account id, and send your key in the `api_access_token` header.
+
+## Create a label
+
+`POST /api/v1/accounts/{account_id}/labels`
+
+Requires the `labels:write` scope.
+
+```bash cURL
+curl -X POST "https://app.fovun.com/api/v1/accounts/1/labels" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "label": {
+    "title": "example",
+    "description": "Written by the docs harness",
+    "color": "#e53895",
+    "show_on_sidebar": true
+  }
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "id": 13,
+  "title": "example",
+  "description": "Written by the docs harness",
+  "color": "#e53895",
+  "show_on_sidebar": true
+}
+```
+
+## List labels
+
+`GET /api/v1/accounts/{account_id}/labels`
+
+Requires the `labels:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/labels" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "payload": [
+    {
+      "id": 13,
+      "title": "example",
+      "description": "Written by the docs harness",
+      "color": "#e53895",
+      "show_on_sidebar": true
+    }
+  ]
+}
+```
+
+## Show a label
+
+`GET /api/v1/accounts/{account_id}/labels/{label_id}`
+
+Requires the `labels:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/labels/{label_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "id": 13,
+  "title": "example",
+  "description": "Written by the docs harness",
+  "color": "#e53895",
+  "show_on_sidebar": true
+}
+```
+
+## Update a label
+
+`PATCH /api/v1/accounts/{account_id}/labels/{label_id}`
+
+Requires the `labels:write` scope.
+
+```bash cURL
+curl -X PATCH "https://app.fovun.com/api/v1/accounts/1/labels/{label_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "label": {
+    "description": "Renamed by the docs harness"
+  }
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "id": 13,
+  "title": "example",
+  "description": "Renamed by the docs harness",
+  "color": "#e53895",
+  "show_on_sidebar": true
+}
+```
+
+## Create a canned response
+
+`POST /api/v1/accounts/{account_id}/canned_responses`
+
+Requires the `canned_responses:write` scope.
+
+```bash cURL
+curl -X POST "https://app.fovun.com/api/v1/accounts/1/canned_responses" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "canned_response": {
+    "short_code": "example",
+    "content": "Thanks for getting in touch, we are on it."
+  }
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "id": 55,
+  "account_id": 2,
+  "short_code": "example",
+  "content": "Thanks for getting in touch, we are on it.",
+  "created_at": "2026-12-22T16:52:49.006Z",
+  "updated_at": "2026-12-22T16:52:49.006Z",
+  "content_type": "text",
+  "content_attributes": null
+}
+```
+
+## List canned responses
+
+`GET /api/v1/accounts/{account_id}/canned_responses`
+
+Requires the `canned_responses:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/canned_responses" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+[
+  {
+    "id": 55,
+    "account_id": 2,
+    "short_code": "example",
+    "content": "Thanks for getting in touch, we are on it.",
+    "created_at": "2026-12-22T16:52:49.006Z",
+    "updated_at": "2026-12-22T16:52:49.006Z",
+    "content_type": "text",
+    "content_attributes": null
+  }
+]
+```
+
+## Update a canned response
+
+`PATCH /api/v1/accounts/{account_id}/canned_responses/{canned_response_id}`
+
+Requires the `canned_responses:write` scope.
+
+```bash cURL
+curl -X PATCH "https://app.fovun.com/api/v1/accounts/1/canned_responses/{canned_response_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "canned_response": {
+    "content": "Thanks for getting in touch, we have picked this up."
+  }
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "account_id": 2,
+  "content": "Thanks for getting in touch, we have picked this up.",
+  "short_code": "example",
+  "id": 55,
+  "created_at": "2026-12-22T16:52:49.006Z",
+  "updated_at": "2026-12-22T16:52:49.038Z",
+  "content_type": "text",
+  "content_attributes": null
+}
+```
+
+## Create a macro
+
+`POST /api/v1/accounts/{account_id}/macros`
+
+Requires the `macros:write` scope.
+
+```bash cURL
+curl -X POST "https://app.fovun.com/api/v1/accounts/1/macros" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "name": "Docs macro example",
+  "visibility": "global",
+  "actions": [
+    {
+      "action_name": "add_label",
+      "action_params": [
+        "example"
+      ]
+    }
+  ]
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "payload": {
+    "id": 21,
+    "name": "Docs macro example",
+    "visibility": "global",
+    "account_id": 2,
+    "actions": [
+      {
+        "action_name": "add_label",
+        "action_params": [
+          "example"
+        ]
+      }
+    ]
+  }
+}
+```
+
+## List macros
+
+`GET /api/v1/accounts/{account_id}/macros`
+
+Requires the `macros:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/macros" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "payload": [
+    {
+      "id": 17,
+      "name": "Docs macro example",
+      "visibility": "global",
+      "account_id": 2,
+      "actions": [
+        {
+          "action_name": "add_label",
+          "action_params": [
+            "example"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "name": "Docs macro example",
+      "visibility": "global",
+      "account_id": 2,
+      "actions": [
+        {
+          "action_name": "add_label",
+          "action_params": [
+            "example"
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+## Show a macro
+
+`GET /api/v1/accounts/{account_id}/macros/{macro_id}`
+
+Requires the `macros:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/macros/{macro_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "payload": {
+    "id": 21,
+    "name": "Docs macro example",
+    "visibility": "global",
+    "account_id": 2,
+    "actions": [
+      {
+        "action_name": "add_label",
+        "action_params": [
+          "example"
+        ]
+      }
+    ]
+  }
+}
+```
+
+## Update a macro
+
+`PATCH /api/v1/accounts/{account_id}/macros/{macro_id}`
+
+Requires the `macros:write` scope.
+
+```bash cURL
+curl -X PATCH "https://app.fovun.com/api/v1/accounts/1/macros/{macro_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "name": "Docs macro example renamed",
+  "visibility": "global",
+  "actions": [
+    {
+      "action_name": "add_label",
+      "action_params": [
+        "example"
+      ]
+    }
+  ]
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "payload": {
+    "id": 21,
+    "name": "Docs macro example renamed",
+    "visibility": "global",
+    "account_id": 2,
+    "actions": [
+      {
+        "action_name": "add_label",
+        "action_params": [
+          "example"
+        ]
+      }
+    ]
+  }
+}
+```
+
+## Create an automation rule
+
+`POST /api/v1/accounts/{account_id}/automation_rules`
+
+Requires the `automations:write` scope.
+
+```bash cURL
+curl -X POST "https://app.fovun.com/api/v1/accounts/1/automation_rules" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "name": "Docs rule example",
+  "description": "Written by the docs harness",
+  "event_name": "conversation_created",
+  "active": true,
+  "conditions": [
+    {
+      "attribute_key": "status",
+      "filter_operator": "equal_to",
+      "query_operator": null,
+      "values": [
+        "open"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "action_name": "add_label",
+      "action_params": [
+        "example"
+      ]
+    }
+  ]
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "id": 53,
+  "account_id": 2,
+  "name": "Docs rule example",
+  "description": "Written by the docs harness",
+  "event_name": "conversation_created",
+  "conditions": [
+    {
+      "attribute_key": "status",
+      "filter_operator": "equal_to",
+      "query_operator": null,
+      "values": [
+        "open"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "action_name": "add_label",
+      "action_params": [
+        "example"
+      ]
+    }
+  ],
+  "created_on": 1797958369,
+  "active": true
+}
+```
+
+## List automation rules
+
+`GET /api/v1/accounts/{account_id}/automation_rules`
+
+Requires the `automations:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/automation_rules" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "payload": [
+    {
+      "id": 44,
+      "account_id": 2,
+      "name": "Docs rule example",
+      "description": "Written by the docs harness",
+      "event_name": "conversation_created",
+      "conditions": [
+        {
+          "values": [
+            "open"
+          ],
+          "attribute_key": "status",
+          "query_operator": null,
+          "filter_operator": "equal_to"
+        }
+      ],
+      "actions": [
+        {
+          "action_name": "add_label",
+          "action_params": [
+            "example"
+          ]
+        }
+      ],
+      "created_on": 1797957883,
+      "active": true
+    },
+    {
+      "id": 45,
+      "account_id": 2,
+      "name": "Docs rule example",
+      "description": "Written by the docs harness",
+      "event_name": "conversation_created",
+      "conditions": [
+        {
+          "values": [
+            "open"
+          ],
+          "attribute_key": "status",
+          "query_operator": null,
+          "filter_operator": "equal_to"
+        }
+      ],
+      "actions": [
+        {
+          "action_name": "add_label",
+          "action_params": [
+            "example"
+          ]
+        }
+      ],
+      "created_on": 1797957970,
+      "active": true
+    },
+    {
+      "id": 46,
+      "account_id": 2,
+      "name": "Docs rule example",
+      "description": "Written by the docs harness",
+      "event_name": "conversation_created",
+     
+… truncated
+```
+
+## Show an automation rule
+
+`GET /api/v1/accounts/{account_id}/automation_rules/{automation_rule_id}`
+
+Requires the `automations:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/automation_rules/{automation_rule_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "payload": {
+    "id": 53,
+    "account_id": 2,
+    "name": "Docs rule example",
+    "description": "Written by the docs harness",
+    "event_name": "conversation_created",
+    "conditions": [
+      {
+        "values": [
+          "open"
+        ],
+        "attribute_key": "status",
+        "query_operator": null,
+        "filter_operator": "equal_to"
+      }
+    ],
+    "actions": [
+      {
+        "action_name": "add_label",
+        "action_params": [
+          "example"
+        ]
+      }
+    ],
+    "created_on": 1797958369,
+    "active": true
+  }
+}
+```
+
+## Clone an automation rule
+
+`POST /api/v1/accounts/{account_id}/automation_rules/{automation_rule_id}/clone`
+
+Requires the `automations:write` scope.
+
+```bash cURL
+curl -X POST "https://app.fovun.com/api/v1/accounts/1/automation_rules/{automation_rule_id}/clone" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "payload": {
+    "id": 54,
+    "account_id": 2,
+    "name": "Docs rule example",
+    "description": "Written by the docs harness",
+    "event_name": "conversation_created",
+    "conditions": [
+      {
+        "values": [
+          "open"
+        ],
+        "attribute_key": "status",
+        "query_operator": null,
+        "filter_operator": "equal_to"
+      }
+    ],
+    "actions": [
+      {
+        "action_name": "add_label",
+        "action_params": [
+          "example"
+        ]
+      }
+    ],
+    "created_on": 1797958369,
+    "active": true
+  }
+}
+```
+
+## Create a custom attribute
+
+`POST /api/v1/accounts/{account_id}/custom_attribute_definitions`
+
+Requires the `custom_attributes:write` scope.
+
+```bash cURL
+curl -X POST "https://app.fovun.com/api/v1/accounts/1/custom_attribute_definitions" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "custom_attribute_definition": {
+    "attribute_display_name": "Docs field",
+    "attribute_key": "example",
+    "attribute_description": "Written by the docs harness",
+    "attribute_display_type": "text",
+    "attribute_model": "conversation_attribute"
+  }
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "id": 24,
+  "attribute_display_name": "Docs field",
+  "attribute_display_type": "text",
+  "attribute_description": "Written by the docs harness",
+  "attribute_key": "example",
+  "regex_pattern": null,
+  "regex_cue": null,
+  "attribute_values": [],
+  "attribute_model": "conversation_attribute",
+  "default_value": null,
+  "created_at": "2026-12-22T16:52:49.201Z",
+  "updated_at": "2026-12-22T16:52:49.201Z"
+}
+```
+
+## List custom attributes
+
+`GET /api/v1/accounts/{account_id}/custom_attribute_definitions?attribute_model=conversation_attribute`
+
+Requires the `custom_attributes:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/custom_attribute_definitions?attribute_model=conversation_attribute" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+[
+  {
+    "id": 24,
+    "attribute_display_name": "Docs field",
+    "attribute_display_type": "text",
+    "attribute_description": "Written by the docs harness",
+    "attribute_key": "example",
+    "regex_pattern": null,
+    "regex_cue": null,
+    "attribute_values": [],
+    "attribute_model": "conversation_attribute",
+    "default_value": null,
+    "created_at": "2026-12-22T16:52:49.201Z",
+    "updated_at": "2026-12-22T16:52:49.201Z"
+  }
+]
+```
+
+## Show a custom attribute
+
+`GET /api/v1/accounts/{account_id}/custom_attribute_definitions/{custom_attribute_id}`
+
+Requires the `custom_attributes:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/custom_attribute_definitions/{custom_attribute_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "id": 24,
+  "attribute_display_name": "Docs field",
+  "attribute_display_type": "text",
+  "attribute_description": "Written by the docs harness",
+  "attribute_key": "example",
+  "regex_pattern": null,
+  "regex_cue": null,
+  "attribute_values": [],
+  "attribute_model": "conversation_attribute",
+  "default_value": null,
+  "created_at": "2026-12-22T16:52:49.201Z",
+  "updated_at": "2026-12-22T16:52:49.201Z"
+}
+```
+
+## Delete a custom attribute
+
+`DELETE /api/v1/accounts/{account_id}/custom_attribute_definitions/{custom_attribute_id}`
+
+Requires the `custom_attributes:write` scope.
+
+```bash cURL
+curl -X DELETE "https://app.fovun.com/api/v1/accounts/1/custom_attribute_definitions/{custom_attribute_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `204` with no body.
+
+## Delete a cloned automation rule
+
+`DELETE /api/v1/accounts/{account_id}/automation_rules/{cloned_rule_id}`
+
+Requires the `automations:write` scope.
+
+```bash cURL
+curl -X DELETE "https://app.fovun.com/api/v1/accounts/1/automation_rules/{cloned_rule_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200` with no body.
+
+## Delete an automation rule
+
+`DELETE /api/v1/accounts/{account_id}/automation_rules/{automation_rule_id}`
+
+Requires the `automations:write` scope.
+
+```bash cURL
+curl -X DELETE "https://app.fovun.com/api/v1/accounts/1/automation_rules/{automation_rule_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200` with no body.
+
+## Delete a macro
+
+`DELETE /api/v1/accounts/{account_id}/macros/{macro_id}`
+
+Requires the `macros:write` scope.
+
+```bash cURL
+curl -X DELETE "https://app.fovun.com/api/v1/accounts/1/macros/{macro_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200` with no body.
+
+## Delete a canned response
+
+`DELETE /api/v1/accounts/{account_id}/canned_responses/{canned_response_id}`
+
+Requires the `canned_responses:write` scope.
+
+```bash cURL
+curl -X DELETE "https://app.fovun.com/api/v1/accounts/1/canned_responses/{canned_response_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200` with no body.
+
+## Delete a label
+
+`DELETE /api/v1/accounts/{account_id}/labels/{label_id}`
+
+Requires the `labels:write` scope.
+
+```bash cURL
+curl -X DELETE "https://app.fovun.com/api/v1/accounts/1/labels/{label_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200` with no body.
+
+

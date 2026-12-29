@@ -1,0 +1,69 @@
+---
+title: "Create a Line inbox"
+sidebarTitle: "Line"
+description: "Line, through a Line Messaging API channel."
+api: "POST /api/v1/accounts/{account_id}/inboxes"
+---
+
+All three values come from the Line developer console, under the Messaging API channel you want Fovun to answer on.
+
+Requires the `inboxes:write` scope.
+
+<ParamField path="account_id" type="integer" required>
+  The account the inbox belongs to.
+</ParamField>
+
+<ParamField body="name" type="string" required>
+  What the inbox is called in the dashboard. Any channel takes this.
+</ParamField>
+
+<ParamField body="channel.type" type="string" required>
+  Must be `line`.
+</ParamField>
+
+<ParamField body="channel.line_channel_id" type="string" required>
+  From the Messaging API channel.
+</ParamField>
+
+<ParamField body="channel.line_channel_secret" type="string" required>
+  From the same channel.
+</ParamField>
+
+<ParamField body="channel.line_channel_token" type="string" required>
+  The long-lived channel access token.
+</ParamField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST https://app.fovun.com/api/v1/accounts/{account_id}/inboxes \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "name": "Support",
+  "channel": {
+    "type": "line",
+    "line_channel_id": "1234567890",
+    "line_channel_secret": "the channel secret",
+    "line_channel_token": "the access token"
+  }
+}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "id": 52,
+  "name": "Support",
+  "channel_type": "Channel::Line",
+  "channel_id": 11,
+  "enable_auto_assignment": true,
+  "greeting_enabled": false,
+  "timezone": "UTC"
+}
+```
+
+</ResponseExample>

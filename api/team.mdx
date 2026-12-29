@@ -1,0 +1,463 @@
+---
+title: "Team"
+description: "Who works in the account, and how work reaches them."
+---
+
+Replace `{account_id}` with your account id, and send your key in the `api_access_token` header.
+
+## List agents
+
+`GET /api/v1/accounts/{account_id}/agents`
+
+Requires the `agents:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/agents" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+[
+  {
+    "id": 1,
+    "account_id": 2,
+    "availability_status": "online",
+    "auto_offline": true,
+    "confirmed": true,
+    "email": "john@acme.inc",
+    "available_name": "John",
+    "name": "John",
+    "role": "administrator",
+    "thumbnail": "",
+    "custom_role_id": null
+  }
+]
+```
+
+## List custom roles
+
+`GET /api/v1/accounts/{account_id}/custom_roles`
+
+Requires the `custom_roles:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/custom_roles" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200` with no body.
+
+## Create a team
+
+`POST /api/v1/accounts/{account_id}/teams`
+
+Requires the `teams:write` scope.
+
+```bash cURL
+curl -X POST "https://app.fovun.com/api/v1/accounts/1/teams" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "team": {
+    "name": "Docs team example",
+    "description": "Written by the docs harness",
+    "allow_auto_assign": true
+  }
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "id": 5,
+  "name": "docs team example",
+  "description": "Written by the docs harness",
+  "allow_auto_assign": true,
+  "account_id": 2,
+  "is_member": false
+}
+```
+
+## List teams
+
+`GET /api/v1/accounts/{account_id}/teams`
+
+Requires the `teams:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/teams" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+[
+  {
+    "id": 2,
+    "name": "docs team example",
+    "description": "Written by the docs harness",
+    "allow_auto_assign": true,
+    "account_id": 2,
+    "is_member": false
+  },
+  {
+    "id": 5,
+    "name": "docs team example",
+    "description": "Written by the docs harness",
+    "allow_auto_assign": true,
+    "account_id": 2,
+    "is_member": false
+  }
+]
+```
+
+## Show a team
+
+`GET /api/v1/accounts/{account_id}/teams/{team_id}`
+
+Requires the `teams:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/teams/{team_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "id": 5,
+  "name": "docs team example",
+  "description": "Written by the docs harness",
+  "allow_auto_assign": true,
+  "account_id": 2,
+  "is_member": false
+}
+```
+
+## Update a team
+
+`PATCH /api/v1/accounts/{account_id}/teams/{team_id}`
+
+Requires the `teams:write` scope.
+
+```bash cURL
+curl -X PATCH "https://app.fovun.com/api/v1/accounts/1/teams/{team_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "team": {
+    "description": "Renamed by the docs harness"
+  }
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "id": 5,
+  "name": "docs team example",
+  "description": "Renamed by the docs harness",
+  "allow_auto_assign": true,
+  "account_id": 2,
+  "is_member": false
+}
+```
+
+## List team members
+
+`GET /api/v1/accounts/{account_id}/teams/{team_id}/team_members`
+
+Requires the `teams:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/teams/{team_id}/team_members" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200` with no body.
+
+## Add a team member
+
+`POST /api/v1/accounts/{account_id}/teams/{team_id}/team_members`
+
+Requires the `teams:write` scope.
+
+```bash cURL
+curl -X POST "https://app.fovun.com/api/v1/accounts/1/teams/{team_id}/team_members" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "user_ids": [
+    "1"
+  ]
+}'
+```
+
+Returns `200`:
+
+```json Response
+[
+  {
+    "id": 1,
+    "account_id": 2,
+    "availability_status": "online",
+    "auto_offline": true,
+    "confirmed": true,
+    "email": "john@acme.inc",
+    "available_name": "John",
+    "name": "John",
+    "role": "administrator",
+    "thumbnail": "",
+    "custom_role_id": null
+  }
+]
+```
+
+## Create an assignment policy
+
+`POST /api/v1/accounts/{account_id}/assignment_policies`
+
+Requires the `assignment_policies:write` scope.
+
+```bash cURL
+curl -X POST "https://app.fovun.com/api/v1/accounts/1/assignment_policies" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "assignment_policy": {
+    "name": "Docs policy example",
+    "description": "Written by the docs harness",
+    "assignment_order": "round_robin",
+    "conversation_priority": "longest_waiting",
+    "fair_distribution_limit": 10,
+    "fair_distribution_window": 60,
+    "enabled": true
+  }
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "id": 3,
+  "name": "Docs policy example",
+  "description": "Written by the docs harness",
+  "assignment_order": "round_robin",
+  "conversation_priority": "longest_waiting",
+  "fair_distribution_limit": 10,
+  "fair_distribution_window": 60,
+  "enabled": true,
+  "assigned_inbox_count": 0,
+  "created_at": 1797958369,
+  "updated_at": 1797958369
+}
+```
+
+## List assignment policies
+
+`GET /api/v1/accounts/{account_id}/assignment_policies`
+
+Requires the `assignment_policies:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/assignment_policies" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+[
+  {
+    "id": 3,
+    "name": "Docs policy example",
+    "description": "Written by the docs harness",
+    "assignment_order": "round_robin",
+    "conversation_priority": "longest_waiting",
+    "fair_distribution_limit": 10,
+    "fair_distribution_window": 60,
+    "enabled": true,
+    "assigned_inbox_count": 0,
+    "created_at": 1797958369,
+    "updated_at": 1797958369
+  }
+]
+```
+
+## Show an assignment policy
+
+`GET /api/v1/accounts/{account_id}/assignment_policies/{assignment_policy_id}`
+
+Requires the `assignment_policies:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/assignment_policies/{assignment_policy_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "id": 3,
+  "name": "Docs policy example",
+  "description": "Written by the docs harness",
+  "assignment_order": "round_robin",
+  "conversation_priority": "longest_waiting",
+  "fair_distribution_limit": 10,
+  "fair_distribution_window": 60,
+  "enabled": true,
+  "assigned_inbox_count": 0,
+  "created_at": 1797958369,
+  "updated_at": 1797958369
+}
+```
+
+## Update an assignment policy
+
+`PATCH /api/v1/accounts/{account_id}/assignment_policies/{assignment_policy_id}`
+
+Requires the `assignment_policies:write` scope.
+
+```bash cURL
+curl -X PATCH "https://app.fovun.com/api/v1/accounts/1/assignment_policies/{assignment_policy_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "assignment_policy": {
+    "description": "Renamed by the docs harness"
+  }
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "id": 3,
+  "name": "Docs policy example",
+  "description": "Renamed by the docs harness",
+  "assignment_order": "round_robin",
+  "conversation_priority": "longest_waiting",
+  "fair_distribution_limit": 10,
+  "fair_distribution_window": 60,
+  "enabled": true,
+  "assigned_inbox_count": 0,
+  "created_at": 1797958369,
+  "updated_at": 1797958369
+}
+```
+
+## Inboxes on an assignment policy
+
+`GET /api/v1/accounts/{account_id}/assignment_policies/{assignment_policy_id}/inboxes`
+
+Requires the `assignment_policies:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/assignment_policies/{assignment_policy_id}/inboxes" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "inboxes": []
+}
+```
+
+## Delete an assignment policy
+
+`DELETE /api/v1/accounts/{account_id}/assignment_policies/{assignment_policy_id}`
+
+Requires the `assignment_policies:write` scope.
+
+```bash cURL
+curl -X DELETE "https://app.fovun.com/api/v1/accounts/1/assignment_policies/{assignment_policy_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200` with no body.
+
+## Delete a team
+
+`DELETE /api/v1/accounts/{account_id}/teams/{team_id}`
+
+Requires the `teams:write` scope.
+
+```bash cURL
+curl -X DELETE "https://app.fovun.com/api/v1/accounts/1/teams/{team_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200` with no body.
+
+## Managing agents
+
+<Note>
+  These four are documented from the API rather than recorded against it. Inviting an agent sends a
+  real invitation email, so the harness that produces the rest of this page reads agents only.
+</Note>
+
+### Invite an agent
+
+`POST /api/v1/accounts/{account_id}/agents`
+
+Requires the `agents:write` scope.
+
+```bash cURL
+curl -X POST "https://app.fovun.com/api/v1/accounts/1/agents" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "name": "Dana Okafor",
+  "email": "dana@example.com",
+  "role": "agent"
+}'
+```
+
+`role` is `agent` or `administrator`. An administrator can reach everything in the account, so grant it
+deliberately.
+
+The invited person gets an email and sets their own password. If someone with that email already has a
+Fovun account they are added to this one instead of a second account being created, because one email is
+one person who may belong to many accounts.
+
+### Invite several at once
+
+`POST /api/v1/accounts/{account_id}/agents/bulk_create`
+
+Requires the `agents:write` scope. Takes `emails` as an array. Each address is invited as an `agent`.
+
+### Change an agent
+
+`PATCH /api/v1/accounts/{account_id}/agents/{agent_id}`
+
+Requires the `agents:write` scope. Accepts `name`, `role`, `availability` and `auto_offline`. Changing
+`role` to `administrator` is a privilege grant.
+
+### Remove an agent
+
+`DELETE /api/v1/accounts/{account_id}/agents/{agent_id}`
+
+Requires the `agents:write` scope. Removes the person from this account. It does not delete them
+everywhere, since they may work in other accounts.
+

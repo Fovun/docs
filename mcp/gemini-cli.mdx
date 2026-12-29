@@ -1,0 +1,35 @@
+---
+title: "Gemini CLI"
+description: "Connect Fovun to Gemini CLI and work your inbox from the terminal."
+---
+
+Add Fovun to Gemini CLI's settings.
+
+<Steps>
+  <Step title="Add the server">
+    Put this in `~/.gemini/settings.json`, next to any servers you already have.
+    Use `.gemini/settings.json` in a project folder to add it to that project
+    only.
+
+    ```json
+    {
+      "mcpServers": {
+        "fovun": {
+          "httpUrl": "https://mcp.fovun.com/mcp"
+        }
+      }
+    }
+    ```
+
+    Restart Gemini CLI.
+  </Step>
+  <Step title="Connect your Fovun account">
+    The first time Gemini uses Fovun, approve access in your browser. Run `/mcp`
+    to see fovun connected.
+  </Step>
+  <Step title="Ask for something">
+    ```text
+    Summarise today's Fovun conversations.
+    ```
+  </Step>
+</Steps>

@@ -1,0 +1,596 @@
+---
+title: "Widget SDK for React, Vue, Svelte and Angular"
+sidebarTitle: "Widget SDK"
+description: "Typed packages for embedding the Fovun chat widget, with a promise instead of a ready event, clean teardown on route changes and a no-op during server rendering."
+icon: "comments"
+keywords: ["sdk", "widget", "react", "next", "vue", "nuxt", "svelte", "sveltekit", "angular", "chat", "embed", "electron", "desktop", "content security policy"]
+---
+
+The widget is an iframe that the loader script attaches to your page. You can
+embed it with a script tag and nothing else, and for a plain HTML page that is
+still the shortest route.
+
+These packages exist for applications that render on the server, navigate
+without reloading, or want the settings and methods typed. They wrap the same
+loader rather than replacing it, so the chat interface is identical and there is
+one implementation to keep working.
+
+## What the packages add
+
+Three things the raw global does not give you, which are the reason to install
+anything at all.
+
+<Columns cols={3}>
+  <Card title="A ready promise" icon="clock">
+    `await widget.ready()` instead of racing a `chatwoot:ready` listener. Every
+    method also waits internally, so calling `setUser` in the same tick as
+    mounting works.
+  </Card>
+  <Card title="Real teardown" icon="trash-2">
+    `destroy()` takes away the iframe, the bubble, the script and the
+    listeners. Without it a client-side route change leaves the widget behind
+    and the next page mounts a second one.
+  </Card>
+  <Card title="Server-safe" icon="server">
+    On the server the handle's methods do nothing instead of reaching for
+    `window`, so the same component renders under Next and Nuxt without a
+    guard around every call.
+  </Card>
+</Columns>
+
+## Install
+
+Each framework package depends on `@fovun/widget-core`, so you only install one.
+
+<CodeGroup>
+
+```bash React and Next.js
+npm install @fovun/widget-react
+```
+
+```bash Vue and Nuxt
+npm install @fovun/widget-vue
+```
+
+```bash Svelte and SvelteKit
+npm install @fovun/widget-svelte
+```
+
+```bash Angular
+npm install @fovun/widget-angular
+```
+
+```bash Vanilla JS
+npm install @fovun/widget-core
+```
+
+</CodeGroup>
+
+## Embed the widget
+
+Your website token is on the inbox settings page in Fovun.
+
+<CodeGroup>
+
+```tsx React
+import { FovunWidget } from '@fovun/widget-react';
+
+export default function Layout({ children }) {
+  return (
+    <>
+      {children}
+      <FovunWidget
+        websiteToken="your-website-token"
+        baseUrl="https://app.fovun.com"
+        settings={{ position: 'right', darkMode: 'auto' }}
+      />
+    </>
+  );
+}
+```
+
+```vue Vue
+<script setup>
+import { FovunWidget } from '@fovun/widget-vue';
+</script>
+
+<template>
+  <FovunWidget
+    website-token="your-website-token"
+    base-url="https://app.fovun.com"
+    :settings="{ position: 'right', darkMode: 'auto' }"
+  />
+</template>
+```
+
+```svelte Svelte
+<script>
+  import { createFovunWidget } from '@fovun/widget-svelte';
+
+  const widget = createFovunWidget({
+    websiteToken: 'your-website-token',
+    baseUrl: 'https://app.fovun.com',
+    settings: { position: 'right', darkMode: 'auto' },
+  });
+</script>
+```
+
+```ts Angular
+import { FovunWidgetService } from '@fovun/widget-angular';
+
+export class AppComponent {
+  constructor(private widget: FovunWidgetService) {
+    this.widget.start({
+      websiteToken: 'your-website-token',
+      baseUrl: 'https://app.fovun.com',
+      settings: { position: 'right', darkMode: 'auto' },
+    });
+  }
+}
+```
+
+```js Vanilla JS
+import { createWidget } from '@fovun/widget-core';
+
+const widget = createWidget({
+  websiteToken: 'your-website-token',
+  baseUrl: 'https://app.fovun.com',
+  settings: { position: 'right', darkMode: 'auto' },
+});
+```
+
+```html Script tag
+<script>
+  window.fovunSettings = { position: 'right', darkMode: 'auto' };
+</script>
+<script src="https://app.fovun.com/packs/js/sdk.js" defer></script>
+<script>
+  window.addEventListener('load', () => {
+    window.fovunSDK.run({
+      websiteToken: 'your-website-token',
+      baseUrl: 'https://app.fovun.com',
+    });
+  });
+</script>
+```
+
+</CodeGroup>
+
+The script tag is the whole SDK without a build step. It gives you
+`window.$fovun` with the same eleven methods, but none of the promise, teardown
+or server-rendering handling above, so reach for it on a plain HTML page rather
+than inside an application that navigates.
+
+In React and Vue the widget is removed when the component unmounts. In Svelte
+`createFovunWidget` registers its own teardown, so call it while the component
+is initialising. In Angular the service is root-provided, because the widget is
+one object on the document and two instances would mean two bubbles.
+
+## Opening the widget yourself
+
+An application with its own navigation usually does not want a floating
+launcher. Desktop and mobile apps in particular have a place of their own for
+support, and the chat should open from a control you own, placed where you
+choose.
+
+Hide the launcher with `hideMessageBubble` and call `toggle` from your own
+button.
+
+<CodeGroup>
+
+```tsx React
+import { useFovunWidget } from '@fovun/widget-react';
+
+export function SupportButton() {
+  const widget = useFovunWidget({
+    websiteToken: 'your-website-token',
+    baseUrl: 'https://app.fovun.com',
+    settings: { hideMessageBubble: true },
+  });
+
+  return <button onClick={() => widget?.toggle('open')}>Chat to us for help</button>;
+}
+```
+
+```vue Vue
+<script setup>
+import { useFovunWidget } from '@fovun/widget-vue';
+
+const widget = useFovunWidget({
+  websiteToken: 'your-website-token',
+  baseUrl: 'https://app.fovun.com',
+  settings: { hideMessageBubble: true },
+});
+</script>
+
+<template>
+  <button @click="widget?.toggle('open')">Chat to us for help</button>
+</template>
+```
+
+```svelte Svelte
+<script>
+  import { createFovunWidget } from '@fovun/widget-svelte';
+
+  const widget = createFovunWidget({
+    websiteToken: 'your-website-token',
+    baseUrl: 'https://app.fovun.com',
+    settings: { hideMessageBubble: true },
+  });
+</script>
+
+<button on:click={() => widget.toggle('open')}>Chat to us for help</button>
+```
+
+```ts Angular
+import { Component, inject } from '@angular/core';
+import { FovunWidgetService } from '@fovun/widget-angular';
+
+@Component({
+  selector: 'app-support-button',
+  template: `<button (click)="widget.toggle('open')">Chat to us for help</button>`,
+})
+export class SupportButtonComponent {
+  readonly widget = inject(FovunWidgetService);
+}
+```
+
+```js Vanilla JS
+import { createWidget } from '@fovun/widget-core';
+
+const widget = createWidget({
+  websiteToken: 'your-website-token',
+  baseUrl: 'https://app.fovun.com',
+  settings: { hideMessageBubble: true },
+});
+
+button.addEventListener('click', () => widget.toggle('open'));
+```
+
+</CodeGroup>
+
+Nothing of ours is drawn on the page until that call. `toggle` does not touch the
+launcher element, so hiding it does not stop the chat from opening.
+
+You do not need to wait for the widget to load first. Every method resolves
+`ready()` internally, so a call made in the same tick as mounting queues rather
+than failing, and there is no reason to disable your button while the bundle is
+in flight.
+
+`toggleBubbleVisibility('show')` and `toggleBubbleVisibility('hide')` do the same
+thing at runtime, if you want the launcher on some screens and not others.
+
+### Electron
+
+There is no separate package for Electron. Its renderer is Chromium, so
+`@fovun/widget-core` and the framework bindings run there unchanged. What
+Electron needs is two pieces of main process setup, and without either one the
+widget fails quietly.
+
+<Warning>
+  A window opened with `loadFile` runs on a `file://` origin, and Chromium
+  blocks such a page from loading the loader script over HTTPS. The script
+  never arrives, so no launcher and no chat appear, and nothing on the page
+  says why.
+</Warning>
+
+The reason is that `file://` is an **opaque** origin, not that custom schemes
+are refused. A scheme with a real host behind it works: we load the widget
+successfully from `tauri://localhost` in the Tauri harness, where the script,
+the API and the chat iframe all arrive normally.
+
+So you have two ways to give the renderer a usable origin. Serve it over HTTP
+from a loopback server inside the app, which is what the example below does, or
+register your own scheme with `protocol.handle()` and load that. The loopback
+route is shown here because it is the one we have exercised end to end in
+Electron itself.
+
+
+```js main.js
+const { app, BrowserWindow } = require('electron');
+const { createServer } = require('node:http');
+const { readFileSync } = require('node:fs');
+const { join } = require('node:path');
+
+const PORT = 4700;
+const FOVUN = 'https://app.fovun.com';
+
+// Serve the renderer rather than loading it from disk, and send the policy with
+// it. Only the main process knows which Fovun host this build points at, so a
+// policy hardcoded in the markup cannot name it.
+const policy = [
+  "default-src 'self'",
+  `script-src 'self' ${FOVUN}`,
+  "style-src 'self' 'unsafe-inline'",
+  `frame-src ${FOVUN}`,
+  `connect-src 'self' ${FOVUN}`,
+  `img-src 'self' data: ${FOVUN}`,
+  `media-src ${FOVUN}`,
+  `font-src 'self' data: ${FOVUN}`,
+].join('; ');
+
+const FILES = {
+  '/': ['renderer/index.html', 'text/html; charset=utf-8'],
+  '/renderer.js': ['renderer/renderer.js', 'text/javascript; charset=utf-8'],
+};
+
+createServer((req, res) => {
+  const file = FILES[new URL(req.url, `http://127.0.0.1:${PORT}`).pathname];
+  if (!file) return res.writeHead(404).end();
+
+  const [relative, type] = file;
+  res.writeHead(200, { 'content-type': type, 'content-security-policy': policy });
+  res.end(readFileSync(join(__dirname, relative)));
+}).listen(PORT, '127.0.0.1');
+
+app.whenReady().then(async () => {
+  const win = new BrowserWindow({ width: 900, height: 700 });
+  await win.loadURL(`http://127.0.0.1:${PORT}/`);
+});
+```
+
+The renderer then embeds the widget exactly as a web page would, with the
+launcher hidden and your own control opening it.
+
+<Tip>
+  Electron swallows renderer errors unless you look for them. Forwarding the
+  renderer's console into the terminal turns a widget that silently fails to
+  appear into a line naming the cause.
+
+  ```js
+  win.webContents.on('console-message', event => {
+    if (event.level === 'error') console.error(`[renderer] ${event.message}`);
+  });
+  ```
+</Tip>
+
+### Tauri
+
+Tauri needs no loopback server. It serves your built frontend over its own
+protocol, and the widget loads there without any special handling.
+
+Verified in `examples/native/tauri`, running `@fovun/widget-core` itself
+rather than the raw loader:
+
+```json
+{ "origin": "tauri://localhost", "imported": true, "readyResolved": true,
+  "readyEvent": true, "holder": [480, 728], "position": "fixed",
+  "destroyed": true, "blocked": [] }
+```
+
+What does need attention is the policy, because in Tauri you do not send it as
+a header. It lives in `tauri.conf.json` and Tauri injects it for you.
+
+```json tauri.conf.json
+{
+  "app": {
+    "security": {
+      "csp": "default-src 'self'; script-src 'self' https://app.fovun.com; style-src 'self' 'unsafe-inline'; frame-src https://app.fovun.com; connect-src 'self' ipc: http://ipc.localhost https://app.fovun.com; img-src 'self' data: https://app.fovun.com; media-src https://app.fovun.com; font-src 'self' data: https://app.fovun.com",
+      "dangerousDisableAssetCspModification": ["style-src"]
+    }
+  }
+}
+```
+
+<Warning>
+  That last line is not optional, despite its name. Tauri rewrites your policy
+  and adds a nonce to `style-src`, and a nonce makes the browser ignore
+  `'unsafe-inline'` entirely. The widget's stylesheet is then dropped and the
+  chat renders with no styling at all: the panel shrinks to a small box and its
+  contents spill out below it. Nothing errors and no warning appears.
+
+  Exempting `style-src` stops Tauri touching that one directive. Every other
+  directive still gets Tauri's nonce handling.
+</Warning>
+
+Narrowing the policy to `default-src 'self'` instead blocks the loader script
+outright, so nothing renders at all. If the widget is missing or misshapen in a
+Tauri app, the policy is the first thing to check. Listening for
+`securitypolicyviolation` on the page will name the directive responsible.
+
+```js
+document.addEventListener('securitypolicyviolation', e => {
+  console.log(e.violatedDirective, e.blockedURI);
+});
+```
+
+Your frontend code is then the same as any web page. The package imports as an
+ES module under the custom protocol, `ready()` resolves, calls made before the
+bundle arrives still queue, and `destroy()` removes the widget cleanly. Nothing
+about the SDK changes.
+
+## Content Security Policy
+
+If your page sends a Content Security Policy, it has to allow the Fovun origin.
+The bundle is fetched from your Fovun host and the chat renders in an iframe
+served from there, so a policy of `default-src 'self'` blocks both.
+
+<Warning>
+  This is the most common reason a widget never appears, and it fails quietly.
+  The page looks normal and the button does nothing. Check the browser console
+  for a Content Security Policy violation before looking anywhere else.
+</Warning>
+
+The directives the widget needs, with `https://app.fovun.com` standing in for
+your host:
+
+```text Content-Security-Policy
+default-src 'self';
+script-src 'self' https://app.fovun.com;
+style-src 'self' 'unsafe-inline';
+frame-src https://app.fovun.com;
+connect-src 'self' https://app.fovun.com;
+img-src 'self' data: https://app.fovun.com;
+media-src https://app.fovun.com;
+font-src 'self' data: https://app.fovun.com;
+```
+
+`style-src` needs `'unsafe-inline'` because the loader injects the launcher and
+chat window styles as an inline `<style>` element.
+
+## Identify the user
+
+Telling Fovun who the visitor is turns an anonymous conversation into one
+attached to a person, and lets them pick the thread up on another device.
+
+<Warning>
+  New Fovun inboxes have mandatory HMAC on. `identifier_hash` is then required,
+  and a call without it is rejected with 401.
+
+  The hash is an HMAC-SHA256 of the identifier keyed with the inbox's
+  `hmac_token`, so it can only be computed on your server. That is the point:
+  a browser cannot forge it, which is what stops a visitor claiming someone
+  else's identifier and inheriting their conversation history.
+</Warning>
+
+Compute the hash where your secrets live.
+
+<CodeGroup>
+
+```js Node
+import { createHmac } from 'node:crypto';
+
+const identifierHash = createHmac('sha256', process.env.FOVUN_HMAC_TOKEN)
+  .update(user.id)
+  .digest('hex');
+```
+
+```ruby Ruby
+identifier_hash = OpenSSL::HMAC.hexdigest(
+  'sha256', ENV.fetch('FOVUN_HMAC_TOKEN'), user.id
+)
+```
+
+```python Python
+import hashlib, hmac, os
+
+identifier_hash = hmac.new(
+    os.environ["FOVUN_HMAC_TOKEN"].encode(), user_id.encode(), hashlib.sha256
+).hexdigest()
+```
+
+</CodeGroup>
+
+Then hand it to the widget with the rest of the profile.
+
+```tsx
+const widget = useFovunWidget({ websiteToken, baseUrl });
+
+widget?.setUser(user.id, {
+  name: user.name,
+  email: user.email,
+  identifier_hash: identifierHash,
+});
+```
+
+Call `reset()` when the user signs out. It ends the session, so the next
+visitor on that browser starts a conversation of their own rather than
+continuing someone else's.
+
+## Settings
+
+Passed once, when the widget mounts. Every key is optional and falls back to
+what the inbox is configured with.
+
+| Setting | Type | Notes |
+| --- | --- | --- |
+| `position` | `'left' \| 'right'` | Which side the bubble sits on |
+| `type` | `'standard' \| 'expanded_bubble'` | Expanded shows `launcherTitle` beside the bubble |
+| `widgetStyle` | `'standard' \| 'flat' \| 'modern'` | Visual treatment of the chat window |
+| `darkMode` | `'light' \| 'auto' \| 'dark'` | `auto` follows the operating system |
+| `locale` | `string` | Such as `en` or `fr` |
+| `useBrowserLanguage` | `boolean` | Take the locale from the browser and ignore `locale` |
+| `launcherTitle` | `string` | Text beside the bubble in the expanded style |
+| `avatarUrl` | `string` | Overrides the inbox avatar |
+| `hideMessageBubble` | `boolean` | Hide the launcher and open the widget yourself |
+| `showPopoutButton` | `boolean` | Offer opening the chat in its own window |
+| `showUnreadMessagesDialog` | `boolean` | Defaults to true, unlike the other flags |
+| `baseDomain` | `string` | Cookie domain, for sharing a session across subdomains |
+
+## Methods
+
+Available on the handle in every framework, and on the service in Angular. All
+of them wait for the widget to be ready, so none has to be guarded.
+
+| Method | What it does |
+| --- | --- |
+| `ready()` | Resolves once the widget has installed its runtime API |
+| `toggle(state?)` | Opens or closes the chat. Omit the argument to flip it |
+| `toggleBubbleVisibility(visibility)` | Shows or hides the launcher |
+| `popoutChatWindow()` | Moves the conversation into its own window |
+| `setUser(identifier, user)` | Identifies the visitor, see above |
+| `setCustomAttributes(attributes)` | Attaches your own fields to the contact |
+| `deleteCustomAttribute(attribute)` | Takes one of them away |
+| `setLabel(label)` | Labels the conversation for routing or reporting |
+| `removeLabel(label)` | Takes a label off |
+| `setLocale(locale)` | Switches language without a reload |
+| `setColorScheme(scheme)` | Switches between light, dark and auto |
+| `reset()` | Ends the session. Call this on sign out |
+| `destroy()` | Removes the widget and its listeners from the page |
+
+## Events
+
+Subscribe with `on`, which returns an unsubscribe function.
+
+```ts
+const stop = widget.on('on-message', detail => {
+  analytics.track('fovun_message', detail);
+});
+```
+
+| Event | Fires when |
+| --- | --- |
+| `ready` | The widget has loaded and its API is available |
+| `opened` | The visitor opened the chat |
+| `closed` | The visitor closed it |
+| `on-message` | A message is sent or received |
+| `on-start-conversation` | The visitor's first message starts a conversation |
+| `postback` | The visitor pressed a button in a card |
+| `error` | The widget failed to load or lost its session |
+
+## Other contact channels
+
+An inbox can list the other places people can reach you, such as WhatsApp,
+Telegram, Messenger or email. You configure these per inbox in Fovun, under the
+widget's configuration, and they need no code here.
+
+They appear inside the chat, on the home screen below the popular articles,
+whenever the inbox has any.
+
+With the launcher visible they are offered a second time, before the chat opens:
+clicking the launcher fans the channels out, with web chat among them, rather
+than opening the chat straight away. Hiding the launcher removes that step,
+since the fan only runs on a launcher click.
+
+<Note>
+  An entry whose inbox has since been deleted is dropped rather than rendered as
+  a dead link, so a channel that quietly stops appearing has usually lost the
+  inbox behind it.
+</Note>
+
+## Server rendering
+
+Nothing in these packages touches `window` during a server render. In React the
+widget mounts in an effect, in Vue in `onMounted`, and the core itself returns
+inert methods when there is no document. You do not need a dynamic import or a
+`typeof window` check.
+
+<Note>
+  Settings are compared by value in the React binding, not by reference.
+  Passing an inline object is the normal way to call it, and comparing by
+  reference would tear the widget down and rebuild it on every render.
+</Note>
+
+## Changing the brand
+
+The globals the loader and the bundle agree on are derived from `BRAND_NAME` on
+your Fovun instance, so a self-hosted installation under another name needs
+that name passed through.
+
+```ts
+createWidget({ websiteToken, baseUrl, brand: 'acme' });
+```
+
+The packages normalise it exactly as the server does, lowercasing and dropping
+anything that is not a letter or a digit. Leave it out unless your instance is
+branded as something other than Fovun.

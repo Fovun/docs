@@ -1,0 +1,742 @@
+---
+title: "Help center"
+description: "Portals, the categories inside them, and the articles inside those."
+---
+
+Replace `{account_id}` with your account id, and send your key in the `api_access_token` header.
+
+## List agents
+
+`GET /api/v1/accounts/{account_id}/agents`
+
+Requires the `agents:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/agents" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+[
+  {
+    "id": 1,
+    "account_id": 2,
+    "availability_status": "online",
+    "auto_offline": true,
+    "confirmed": true,
+    "email": "john@acme.inc",
+    "available_name": "John",
+    "name": "John",
+    "role": "administrator",
+    "thumbnail": "",
+    "custom_role_id": null
+  }
+]
+```
+
+## Create a portal
+
+`POST /api/v1/accounts/{account_id}/portals`
+
+Requires the `knowledge_base:write` scope.
+
+```bash cURL
+curl -X POST "https://app.fovun.com/api/v1/accounts/1/portals" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "portal": {
+    "name": "Docs portal example",
+    "slug": "example",
+    "page_title": "Docs portal",
+    "header_text": "Written by the docs harness",
+    "color": "#e53895"
+  }
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "id": 8,
+  "color": "#e53895",
+  "custom_domain": null,
+  "header_text": "Written by the docs harness",
+  "homepage_link": null,
+  "name": "Docs portal example",
+  "page_title": "Docs portal",
+  "slug": "example",
+  "archived": false,
+  "account_id": 2,
+  "config": {
+    "allowed_locales": [
+      {
+        "code": "en",
+        "articles_count": 0,
+        "categories_count": 0,
+        "draft": false
+      }
+    ],
+    "default_locale": "en",
+    "layout": "documentation",
+    "social_profiles": {},
+    "footer_text": null,
+    "footer_columns": [],
+    "locale_translations": {},
+    "popular_content": {},
+    "analytics": {},
+    "disable_search_indexing": false
+  },
+  "meta": {
+    "all_articles_count": 0,
+    "archived_articles_count": null,
+    "published_count": null,
+    "draft_articles_count": null,
+    "categories_count": 0,
+    "default_locale": "en"
+  }
+}
+```
+
+## List portals
+
+`GET /api/v1/accounts/{account_id}/portals`
+
+Requires the `knowledge_base:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/portals" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "payload": [
+    {
+      "id": 8,
+      "color": "#e53895",
+      "custom_domain": null,
+      "header_text": "Written by the docs harness",
+      "homepage_link": null,
+      "name": "Docs portal example",
+      "page_title": "Docs portal",
+      "slug": "example",
+      "archived": false,
+      "account_id": 2,
+      "config": {
+        "allowed_locales": [
+          {
+            "code": "en",
+            "articles_count": 0,
+            "categories_count": 0,
+            "draft": false
+          }
+        ],
+        "default_locale": "en",
+        "layout": "documentation",
+        "social_profiles": {},
+        "footer_text": null,
+        "footer_columns": [],
+        "locale_translations": {},
+        "popular_content": {},
+        "analytics": {},
+        "disable_search_indexing": false
+      },
+      "meta": {
+        "all_articles_count": 0,
+        "archived_articles_count": null,
+        "published_count": null,
+        "draft_articles_count": null,
+        "categories_count": 0,
+        "default_locale": "en"
+      }
+    }
+  ],
+  "meta": {
+    "current_page": 1,
+    "portals_count": 1
+  }
+}
+```
+
+## Show a portal
+
+`GET /api/v1/accounts/{account_id}/portals/{portal_slug}`
+
+Requires the `knowledge_base:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/portals/{portal_slug}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "id": 8,
+  "color": "#e53895",
+  "custom_domain": null,
+  "header_text": "Written by the docs harness",
+  "homepage_link": null,
+  "name": "Docs portal example",
+  "page_title": "Docs portal",
+  "slug": "example",
+  "archived": false,
+  "account_id": 2,
+  "config": {
+    "allowed_locales": [
+      {
+        "code": "en",
+        "articles_count": 0,
+        "categories_count": 0,
+        "draft": false
+      }
+    ],
+    "default_locale": "en",
+    "layout": "documentation",
+    "social_profiles": {},
+    "footer_text": null,
+    "footer_columns": [],
+    "locale_translations": {},
+    "popular_content": {},
+    "analytics": {},
+    "disable_search_indexing": false
+  },
+  "meta": {
+    "all_articles_count": 0,
+    "archived_articles_count": 0,
+    "published_count": 0,
+    "draft_articles_count": 0,
+    "categories_count": 0,
+    "default_locale": "en"
+  }
+}
+```
+
+## Update a portal
+
+`PATCH /api/v1/accounts/{account_id}/portals/{portal_slug}`
+
+Requires the `knowledge_base:write` scope.
+
+```bash cURL
+curl -X PATCH "https://app.fovun.com/api/v1/accounts/1/portals/{portal_slug}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "portal": {
+    "header_text": "Renamed by the docs harness"
+  }
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "id": 8,
+  "color": "#e53895",
+  "custom_domain": null,
+  "header_text": "Renamed by the docs harness",
+  "homepage_link": null,
+  "name": "Docs portal example",
+  "page_title": "Docs portal",
+  "slug": "example",
+  "archived": false,
+  "account_id": 2,
+  "config": {
+    "allowed_locales": [
+      {
+        "code": "en",
+        "articles_count": 0,
+        "categories_count": 0,
+        "draft": false
+      }
+    ],
+    "default_locale": "en",
+    "layout": "documentation",
+    "social_profiles": {},
+    "footer_text": null,
+    "footer_columns": [],
+    "locale_translations": {},
+    "popular_content": {},
+    "analytics": {},
+    "disable_search_indexing": false
+  },
+  "meta": {
+    "all_articles_count": 0,
+    "archived_articles_count": null,
+    "published_count": null,
+    "draft_articles_count": null,
+    "categories_count": 0,
+    "default_locale": "en"
+  }
+}
+```
+
+## Create a category
+
+`POST /api/v1/accounts/{account_id}/portals/{portal_slug}/categories`
+
+Requires the `knowledge_base:write` scope.
+
+```bash cURL
+curl -X POST "https://app.fovun.com/api/v1/accounts/1/portals/{portal_slug}/categories" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "category": {
+    "name": "Getting started",
+    "slug": "example_start",
+    "locale": "en",
+    "description": "Written by the docs harness"
+  }
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "payload": {
+    "id": 7,
+    "name": "Getting started",
+    "slug": "example_start",
+    "locale": "en",
+    "description": "Written by the docs harness",
+    "position": null,
+    "account_id": 2,
+    "icon": "",
+    "icon_color": "",
+    "meta": {
+      "articles_count": 0
+    }
+  }
+}
+```
+
+## List categories
+
+`GET /api/v1/accounts/{account_id}/portals/{portal_slug}/categories`
+
+Requires the `knowledge_base:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/portals/{portal_slug}/categories" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "payload": [
+    {
+      "id": 7,
+      "name": "Getting started",
+      "slug": "example_start",
+      "locale": "en",
+      "description": "Written by the docs harness",
+      "position": null,
+      "account_id": 2,
+      "icon": "",
+      "icon_color": "",
+      "meta": {
+        "articles_count": 0
+      }
+    }
+  ],
+  "meta": {
+    "current_page": 1,
+    "categories_count": 1
+  }
+}
+```
+
+## Show a category
+
+`GET /api/v1/accounts/{account_id}/portals/{portal_slug}/categories/{category_id}`
+
+Requires the `knowledge_base:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/portals/{portal_slug}/categories/{category_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "payload": {
+    "id": 7,
+    "name": "Getting started",
+    "slug": "example_start",
+    "locale": "en",
+    "description": "Written by the docs harness",
+    "position": null,
+    "account_id": 2,
+    "icon": "",
+    "icon_color": "",
+    "meta": {
+      "articles_count": 0
+    }
+  }
+}
+```
+
+## Update a category
+
+`PATCH /api/v1/accounts/{account_id}/portals/{portal_slug}/categories/{category_id}`
+
+Requires the `knowledge_base:write` scope.
+
+```bash cURL
+curl -X PATCH "https://app.fovun.com/api/v1/accounts/1/portals/{portal_slug}/categories/{category_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "category": {
+    "description": "Renamed by the docs harness"
+  }
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "payload": {
+    "id": 7,
+    "name": "Getting started",
+    "slug": "example_start",
+    "locale": "en",
+    "description": "Renamed by the docs harness",
+    "position": null,
+    "account_id": 2,
+    "icon": "",
+    "icon_color": "",
+    "meta": {
+      "articles_count": 0
+    }
+  }
+}
+```
+
+## Create an article
+
+`POST /api/v1/accounts/{account_id}/portals/{portal_slug}/articles`
+
+Requires the `knowledge_base:write` scope.
+
+```bash cURL
+curl -X POST "https://app.fovun.com/api/v1/accounts/1/portals/{portal_slug}/articles" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "article": {
+    "title": "How to reach us",
+    "slug": "example_article",
+    "content": "Written by the docs harness.",
+    "description": "A worked example",
+    "category_id": "7",
+    "author_id": "1",
+    "status": "published"
+  }
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "payload": {
+    "id": 12,
+    "slug": "example_article",
+    "title": "How to reach us",
+    "content": "Written by the docs harness.",
+    "description": "A worked example",
+    "status": "published",
+    "article_type": "help",
+    "draft_title": null,
+    "draft_content": null,
+    "position": 10,
+    "account_id": 2,
+    "updated_at": 1797958366,
+    "meta": {},
+    "locale": "en",
+    "associated_article_id": null,
+    "root_article": null,
+    "category": {
+      "id": 7,
+      "name": "Getting started",
+      "slug": "example_start",
+      "locale": "en",
+      "icon": "",
+      "icon_color": ""
+    },
+    "views": null,
+    "author": {
+      "id": 1,
+      "account_id": 2,
+      "availability_status": "online",
+      "auto_offline": true,
+      "confirmed": true,
+      "email": "john@acme.inc",
+      "available_name": "John",
+      "name": "John",
+      "role": "administrator",
+      "thumbnail": "",
+      "custom_role_id": null
+    }
+  }
+}
+```
+
+## List articles
+
+`GET /api/v1/accounts/{account_id}/portals/{portal_slug}/articles`
+
+Requires the `knowledge_base:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/portals/{portal_slug}/articles" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "payload": [
+    {
+      "id": 12,
+      "slug": "example_article",
+      "title": "How to reach us",
+      "content": "Written by the docs harness.",
+      "description": "A worked example",
+      "status": "published",
+      "article_type": "help",
+      "draft_title": null,
+      "draft_content": null,
+      "position": 10,
+      "account_id": 2,
+      "updated_at": 1797958366,
+      "meta": {},
+      "locale": "en",
+      "associated_article_id": null,
+      "root_article": null,
+      "category": {
+        "id": 7,
+        "name": "Getting started",
+        "slug": "example_start",
+        "locale": "en",
+        "icon": "",
+        "icon_color": ""
+      },
+      "views": null,
+      "author": {
+        "id": 1,
+        "account_id": 2,
+        "availability_status": "online",
+        "auto_offline": true,
+        "confirmed": true,
+        "email": "john@acme.inc",
+        "available_name": "John",
+        "name": "John",
+        "role": "administrator",
+        "thumbnail": "",
+        "custom_role_id": null
+      }
+    }
+  ],
+  "meta": {
+    "all_articles_count": 1,
+    "archived_articles_count": 0,
+    "articles_count": 1,
+    "current_page": 1,
+    "draft_articles_count": 0,
+    "mine_articles_count": 0,
+    "published_count": 1
+  }
+}
+```
+
+## Show an article
+
+`GET /api/v1/accounts/{account_id}/portals/{portal_slug}/articles/{article_id}`
+
+Requires the `knowledge_base:read` scope.
+
+```bash cURL
+curl -X GET "https://app.fovun.com/api/v1/accounts/1/portals/{portal_slug}/articles/{article_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200`:
+
+```json Response
+{
+  "payload": {
+    "id": 12,
+    "slug": "example_article",
+    "title": "How to reach us",
+    "content": "Written by the docs harness.",
+    "description": "A worked example",
+    "status": "published",
+    "article_type": "help",
+    "draft_title": null,
+    "draft_content": null,
+    "position": 10,
+    "account_id": 2,
+    "updated_at": 1797958366,
+    "meta": {},
+    "locale": "en",
+    "associated_article_id": null,
+    "root_article": null,
+    "category": {
+      "id": 7,
+      "name": "Getting started",
+      "slug": "example_start",
+      "locale": "en",
+      "icon": "",
+      "icon_color": ""
+    },
+    "views": null,
+    "author": {
+      "id": 1,
+      "account_id": 2,
+      "availability_status": "online",
+      "auto_offline": true,
+      "confirmed": true,
+      "email": "john@acme.inc",
+      "available_name": "John",
+      "name": "John",
+      "role": "administrator",
+      "thumbnail": "",
+      "custom_role_id": null
+    }
+  }
+}
+```
+
+## Update an article
+
+`PUT /api/v1/accounts/{account_id}/portals/{portal_slug}/articles/{article_id}`
+
+Requires the `knowledge_base:write` scope.
+
+```bash cURL
+curl -X PUT "https://app.fovun.com/api/v1/accounts/1/portals/{portal_slug}/articles/{article_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "article": {
+    "title": "How to reach us, revised"
+  }
+}'
+```
+
+Returns `200`:
+
+```json Response
+{
+  "payload": {
+    "id": 12,
+    "slug": "example_article",
+    "title": "How to reach us, revised",
+    "content": "Written by the docs harness.",
+    "description": "A worked example",
+    "status": "published",
+    "article_type": "help",
+    "draft_title": null,
+    "draft_content": null,
+    "position": 10,
+    "account_id": 2,
+    "updated_at": 1797958366,
+    "meta": {},
+    "locale": "en",
+    "associated_article_id": null,
+    "root_article": null,
+    "category": {
+      "id": 7,
+      "name": "Getting started",
+      "slug": "example_start",
+      "locale": "en",
+      "icon": "",
+      "icon_color": ""
+    },
+    "views": null,
+    "author": {
+      "id": 1,
+      "account_id": 2,
+      "availability_status": "online",
+      "auto_offline": true,
+      "confirmed": true,
+      "email": "john@acme.inc",
+      "available_name": "John",
+      "name": "John",
+      "role": "administrator",
+      "thumbnail": "",
+      "custom_role_id": null
+    }
+  }
+}
+```
+
+## Delete an article
+
+`DELETE /api/v1/accounts/{account_id}/portals/{portal_slug}/articles/{article_id}`
+
+Requires the `knowledge_base:write` scope.
+
+```bash cURL
+curl -X DELETE "https://app.fovun.com/api/v1/accounts/1/portals/{portal_slug}/articles/{article_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200` with no body.
+
+## Delete a category
+
+`DELETE /api/v1/accounts/{account_id}/portals/{portal_slug}/categories/{category_id}`
+
+Requires the `knowledge_base:write` scope.
+
+```bash cURL
+curl -X DELETE "https://app.fovun.com/api/v1/accounts/1/portals/{portal_slug}/categories/{category_id}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200` with no body.
+
+## Delete a portal
+
+`DELETE /api/v1/accounts/{account_id}/portals/{portal_slug}`
+
+Requires the `knowledge_base:write` scope.
+
+```bash cURL
+curl -X DELETE "https://app.fovun.com/api/v1/accounts/1/portals/{portal_slug}" \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+Returns `200` with no body.
+
+

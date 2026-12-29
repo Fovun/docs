@@ -1,0 +1,81 @@
+---
+title: "Create a WhatsApp inbox"
+sidebarTitle: "WhatsApp"
+description: "WhatsApp with credentials you already hold."
+api: "POST /api/v1/accounts/{account_id}/inboxes"
+---
+
+This is the path for credentials you already have from Meta. If you would rather the user click through Meta and come back connected, that is Embedded Signup, which needs a browser and is described on the Channels guide page. Leave `webhook_verify_token` out and Fovun generates one.
+
+Requires the `inboxes:write` scope.
+
+<ParamField path="account_id" type="integer" required>
+  The account the inbox belongs to.
+</ParamField>
+
+<ParamField body="name" type="string" required>
+  What the inbox is called in the dashboard. Any channel takes this.
+</ParamField>
+
+<ParamField body="channel.type" type="string" required>
+  Must be `whatsapp`.
+</ParamField>
+
+<ParamField body="channel.phone_number" type="string" required>
+  In E.164, with the country code.
+</ParamField>
+
+<ParamField body="channel.provider" type="string" required>
+  Either `whatsapp_cloud` or `default`.
+</ParamField>
+
+<ParamField body="channel.provider_config.api_key" type="string" required>
+  The permanent access token.
+</ParamField>
+
+<ParamField body="channel.provider_config.phone_number_id" type="string" required>
+  From Meta.
+</ParamField>
+
+<ParamField body="channel.provider_config.business_account_id" type="string" required>
+  The WABA id.
+</ParamField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST https://app.fovun.com/api/v1/accounts/{account_id}/inboxes \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "name": "Support",
+  "channel": {
+    "type": "whatsapp",
+    "phone_number": "+15550100",
+    "provider": "whatsapp_cloud",
+    "provider_config": {
+      "api_key": "the access token",
+      "phone_number_id": "1234567890",
+      "business_account_id": "1234567890"
+    }
+  }
+}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "id": 52,
+  "name": "Support",
+  "channel_type": "Channel::Whatsapp",
+  "channel_id": 11,
+  "enable_auto_assignment": true,
+  "greeting_enabled": false,
+  "timezone": "UTC"
+}
+```
+
+</ResponseExample>

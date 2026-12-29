@@ -1,0 +1,59 @@
+---
+title: "Create a Telegram inbox"
+sidebarTitle: "Telegram"
+description: "A Telegram bot."
+api: "POST /api/v1/accounts/{account_id}/inboxes"
+---
+
+The token is checked against Telegram before the inbox saves, so a wrong one fails the request rather than leaving an inbox that never receives anything.
+
+Requires the `inboxes:write` scope.
+
+<ParamField path="account_id" type="integer" required>
+  The account the inbox belongs to.
+</ParamField>
+
+<ParamField body="name" type="string" required>
+  What the inbox is called in the dashboard. Any channel takes this.
+</ParamField>
+
+<ParamField body="channel.type" type="string" required>
+  Must be `telegram`.
+</ParamField>
+
+<ParamField body="channel.bot_token" type="string" required>
+  Issued by BotFather.
+</ParamField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST https://app.fovun.com/api/v1/accounts/{account_id}/inboxes \
+  -H "api_access_token: $FOVUN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "name": "Support",
+  "channel": {
+    "type": "telegram",
+    "bot_token": "123456789:AAEXAMPLEtokenFROMbotfather"
+  }
+}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "id": 52,
+  "name": "Support",
+  "channel_type": "Channel::Telegram",
+  "channel_id": 11,
+  "enable_auto_assignment": true,
+  "greeting_enabled": false,
+  "timezone": "UTC"
+}
+```
+
+</ResponseExample>

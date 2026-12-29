@@ -1,0 +1,75 @@
+---
+title: "Fovun API"
+description: "Build on Fovun with scoped keys and a REST API over your conversations, contacts, help center and AI agents."
+keywords:
+  - "fovun"
+  - "api"
+  - "rest"
+  - "conversations"
+  - "developer"
+sidebarTitle: "Overview"
+icon: "house"
+---
+
+Fovun is a customer conversation platform. Everything the dashboard does, your own code can do too: open conversations, send messages, manage contacts, publish help center articles and drive AI assistants.
+
+<Columns cols={2}>
+  <Card title="Authentication" icon="key" href="/authentication">
+    Create an app, mint a scoped key and make your first call.
+  </Card>
+
+  <Card title="Scopes" icon="shield-check" href="/scopes">
+    What a key is allowed to do, and what no key can reach.
+  </Card>
+
+  <Card title="Errors" icon="triangle-alert" href="/errors">
+    What each status means and which ones you can retry.
+  </Card>
+
+  <Card title="Conversations" icon="messages-square" href="/api/conversations">
+    Inboxes, contacts, conversations and messages.
+  </Card>
+</Columns>
+
+## How the API is arranged
+
+Almost every endpoint belongs to one account and is reached under its id.
+
+```bash
+curl "https://app.fovun.com/api/v1/accounts/1/conversations" \
+  -H "api_access_token: $FOVUN_API_KEY"
+```
+
+<Info>
+  Replace `app.fovun.com` with your own Fovun host. Fovun is installed per customer, so there is no shared base URL.
+</Info>
+
+Reporting endpoints sit under `/api/v2` instead of `/api/v1`. Each page says which one an endpoint uses.
+
+## What you can reach
+
+<Columns cols={2}>
+  <Card title="Team" icon="users" href="/api/team">
+    Agents, teams, roles and assignment policies.
+  </Card>
+
+  <Card title="Productivity" icon="zap" href="/api/productivity">
+    Labels, canned responses, macros and automation.
+  </Card>
+
+  <Card title="Help center" icon="book-open" href="/api/knowledge">
+    Portals, categories and articles.
+  </Card>
+
+  <Card title="Campaigns" icon="megaphone" href="/api/engagement">
+    Outbound campaigns and service levels.
+  </Card>
+
+  <Card title="Platform" icon="blocks" href="/api/platform">
+    Webhooks, dashboard apps, search and reports.
+  </Card>
+
+  <Card title="AI" icon="bot" href="/api/ai">
+    Assistants, voice agents and flows.
+  </Card>
+</Columns>

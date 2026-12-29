@@ -1,0 +1,24 @@
+---
+title: "Claude Code"
+description: "Connect Fovun to Claude Code and work your inbox from the terminal."
+---
+
+Add Fovun with one command.
+
+<Steps>
+  <Step title="Add the server">
+    ```bash
+    claude mcp add --transport http -s user fovun https://mcp.fovun.com/mcp
+    ```
+
+    `-s user` adds Fovun to every project. Leave it out for this project only.
+  </Step>
+  <Step title="Connect your Fovun account">
+    Run `/mcp`, choose fovun, and approve access in the browser.
+  </Step>
+  <Step title="Ask for something">
+    ```text
+    Reply to the newest Fovun conversation, apologising for the delay.
+    ```
+  </Step>
+</Steps>

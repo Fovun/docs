@@ -1,0 +1,78 @@
+---
+title: "Errors"
+description: "What each status means and which ones you can retry."
+icon: "triangle-alert"
+---
+
+Errors come back as JSON with an `error` or `message` field.
+
+```json
+{ "error": "This account's plan does not include custom roles" }
+```
+
+## Statuses
+
+| Status | Meaning | Retry |
+| --- | --- | --- |
+| `200` | Success |  |
+| `204` | Success, no body returned |  |
+| `401` | The key is missing, wrong or revoked | No, fix the key |
+| `403` | The key is valid but lacks the scope for this endpoint | No, re-mint with the scope |
+| `402` | The account's plan does not include this feature | No, change the plan |
+| `404` | No such record, or it belongs to another account | No |
+| `422` | The request was understood but rejected | No, fix the body |
+| `429` | Too many requests | Yes, after a pause |
+| `500` | Something broke on our side | Yes, once |
+
+## Telling 401, 403 and 402 apart
+
+These three look alike and have different fixes.
+
+<AccordionGroup>
+  <Accordion title="401 means the key itself is not accepted">
+    The header is missing, the key was mistyped, or the app or key has been revoked. Check that you are sending `api_access_token` and not `Authorization`.
+  </Accordion>
+
+  <Accordion title="403 means the key is fine but was not granted this scope">
+    Reading conversations with a key that only holds `contacts:read` gives this. Mint a key with the scope the endpoint lists, or widen the existing one.
+  </Accordion>
+
+  <Accordion title="402 means the account's plan does not reach this feature">
+    No key can get past it. The account needs the feature before any scope matters. See [Scopes](/scopes).
+  </Accordion>
+</AccordionGroup>
+
+## Validation errors
+
+A `422` names what was wrong. Sometimes it is a field:
+
+```json
+{ "message": "User must exist", "attributes": ["user"] }
+```
+
+And sometimes a limit:
+
+```json
+{ "error": "Plan limit exceeded. Please upgrade your plan to add more inboxes." }
+```
+
+<Note>
+  The inbox limit answers `402` rather than `422`, because it is a plan limit rather than a bad request.
+</Note>
+
+## Deletion is not always immediate
+
+Deleting an inbox returns success straight away, but the record is removed by a background job. A client that deletes an inbox and immediately creates another can still be refused for exceeding the limit.
+
+If you are replacing an inbox, allow for the gap rather than creating the replacement in the same breath.
+
+## Things a key cannot do
+
+A few resources belong to a person rather than an account, so a key has nothing to act as:
+
+| Endpoint | What happens |
+| --- | --- |
+| Saved filters | `422 User must exist`, because a filter belongs to whoever saved it |
+| Notifications | A key has no notifications of its own |
+
+Use a personal access token for these, or read them in the dashboard.
